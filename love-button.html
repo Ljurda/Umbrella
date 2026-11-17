@@ -139,6 +139,7 @@
   }
   .view-top{position:absolute;top:calc(28px + env(safe-area-inset-top));left:24px;right:24px;display:flex;justify-content:space-between;align-items:center}
   .view.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  #days{display:flex;flex-direction:column;align-items:center;text-align:center}
 
   /* ---- days ---- */
   .days-num{font-style:italic;font-weight:500;font-size:clamp(84px,30vw,128px);line-height:.95;font-variant-numeric:lining-nums;color:var(--ink)}
@@ -147,6 +148,51 @@
   .days-split{margin-top:6px;font-size:19px;color:var(--muted);font-style:italic}
   .days-next{margin-top:40px;padding-top:18px;border-top:1px solid rgba(51,39,43,.12);font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.06em;color:var(--muted);min-width:220px}
   .days-next b{color:var(--accent);font-weight:600}
+  .center-inner{margin:auto 0;display:flex;flex-direction:column;align-items:center;width:100%;padding:56px 0 8px}
+
+  /* ---- next time we meet ---- */
+  .meet{margin-top:44px;width:100%;max-width:320px;padding:26px 0 0;border-top:1px solid rgba(51,39,43,.12)}
+  .meet-label{font-family:system-ui,sans-serif;font-size:10px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .meet-num{margin-top:14px;font-style:italic;font-weight:500;font-size:clamp(54px,18vw,72px);line-height:1;color:var(--accent);font-variant-numeric:lining-nums}
+  .meet-unit{margin-top:6px;font-style:italic;font-size:20px}
+  .meet-date{margin-top:4px;font-style:italic;font-size:18px;color:var(--muted)}
+  .meet-empty{margin-top:14px;font-style:italic;font-size:20px;color:var(--muted)}
+  .meet-edit{margin-top:18px;display:flex;justify-content:center;align-items:center;gap:16px}
+  .meet-edit input{font-family:system-ui,sans-serif;font-size:15px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(51,39,43,.25);border-radius:0;padding:6px 2px;outline:none;min-width:150px;text-align:center}
+  .meet-edit input:focus{border-bottom-color:var(--accent)}
+  .linkbtn{background:none;border:0;padding:6px 0;cursor:pointer;font-family:system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .t-sub{font-family:system-ui,sans-serif;font-size:11px;color:var(--accent);letter-spacing:.04em;margin-top:-4px;min-height:13px}
+
+  /* ---- recipes ---- */
+  .rc{padding:22px 0;border-top:1px solid rgba(51,39,43,.12)}
+  .rc:last-child{border-bottom:1px solid rgba(51,39,43,.12)}
+  .rc-avg{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.06em;color:var(--muted);margin:2px 0 14px}
+  .rc-avg b{color:var(--ink);font-weight:600}
+  .rate{display:grid;grid-template-columns:52px 1fr 22px;align-items:center;gap:10px;margin-top:8px}
+  .rate .lbl{font-family:system-ui,sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  .seg{height:26px;border:1px solid rgba(51,39,43,.16);border-radius:2px;background:transparent;padding:0;cursor:pointer}
+  .seg.on{background:var(--accent);border-color:var(--accent)}
+  .rate .val{font-family:system-ui,sans-serif;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+  .rc-who{font-family:system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-top:4px}
+  .rc-other{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-family:system-ui,sans-serif;font-size:12px;color:var(--muted)}
+  .rc-other .who{color:var(--muted)}
+  .scale-hint{font-family:system-ui,sans-serif;font-size:10px;color:var(--muted);letter-spacing:.04em;margin:-14px 0 22px}
+  .add.one{grid-template-columns:1fr}
+
+  /* ---- top-5 tile ---- */
+  .tile.top{justify-content:center;align-items:stretch;gap:0;padding:14px 12px;text-align:left}
+  .top-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .top-head .t-label{letter-spacing:.2em}
+  .top-cols{font-family:system-ui,sans-serif;font-size:9px;color:var(--muted);letter-spacing:.06em}
+  .top-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .top-item{display:grid;grid-template-columns:14px 1fr;column-gap:6px;align-items:baseline}
+  .top-rank{font-style:italic;font-size:15px;color:var(--accent);line-height:1.1}
+  .top-name{font-size:15px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top-score{grid-column:2;font-family:system-ui,sans-serif;font-size:10px;color:var(--muted);letter-spacing:.03em;font-variant-numeric:tabular-nums;margin-top:1px}
+  .top-score b{color:var(--ink);font-weight:600}
+  .top-empty{font-style:italic;font-size:15px;color:var(--muted);text-align:center;margin-top:6px}
+  .top-more{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:10px}
 
   /* ---- series view ---- */
   .series{text-align:left}
@@ -241,15 +287,17 @@
       <button class="tile" id="tDays" aria-label="Days together">
         <span class="t-big" id="tDaysNum">–</span>
         <span class="t-label">days</span>
+        <span class="t-sub" id="tMeet"></span>
       </button>
       <button class="tile" id="tSeries" aria-label="Our series">
         <span class="t-big" id="tSeriesNum">–</span>
         <span class="t-label">series</span>
       </button>
-      <div class="tile soon" aria-hidden="true">
-        <span class="t-big">+</span>
-        <span class="t-label">soon</span>
-      </div>
+      <button class="tile top" id="tRecipes" aria-label="Our top recipes">
+        <div class="top-head"><span class="t-label">top recipes</span><span class="top-cols">taste · effort</span></div>
+        <div id="topBox"><div class="top-empty">–</div></div>
+        <div class="top-more" id="topMore"></div>
+      </button>
     </div>
   </main>
 
@@ -267,13 +315,24 @@
   </section>
 
   <!-- View: days together -->
-  <section id="days" class="view center hidden" aria-label="Days together">
+  <section id="days" class="view hidden" aria-label="Days together">
     <div class="view-top"><button class="back" data-back>&larr; back</button><span></span></div>
-    <div class="days-num" id="daysNum">–</div>
-    <div class="days-label">days together</div>
-    <div class="days-since">since 27 september 2025</div>
-    <div class="days-split" id="daysSplit"></div>
-    <div class="days-next" id="daysNext"></div>
+    <div class="center-inner">
+      <div class="days-num" id="daysNum">–</div>
+      <div class="days-label">days together</div>
+      <div class="days-since">since 27 september 2025</div>
+      <div class="days-split" id="daysSplit"></div>
+      <div class="days-next" id="daysNext"></div>
+
+      <div class="meet">
+        <div class="meet-label">next time we see each other</div>
+        <div id="meetShow"></div>
+        <div class="meet-edit">
+          <input type="date" id="meetInput" aria-label="date of our next meeting" />
+          <button class="linkbtn hidden" id="meetClear" type="button">clear</button>
+        </div>
+      </div>
+    </div>
   </section>
 
 
@@ -289,6 +348,23 @@
       <form class="add" id="addForm" autocomplete="off">
         <input id="addTitle" placeholder="new series" maxlength="80" required />
         <input id="addTotal" type="number" inputmode="numeric" min="1" max="2000" placeholder="episodes" required />
+        <button type="submit">add</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- View: recipes -->
+  <section id="recipes" class="view series hidden" aria-label="Our recipes">
+    <div class="series-inner">
+      <div class="series-top">
+        <button class="back" data-back>&larr; back</button>
+        <span class="status" id="recStatus">loading…</span>
+      </div>
+      <h2>what we cooked</h2>
+      <div class="scale-hint">taste: 10 = delicious &nbsp;·&nbsp; effort: 10 = super easy</div>
+      <div id="recipeList"></div>
+      <form class="add one" id="recForm" autocomplete="off">
+        <input id="recTitle" placeholder="new recipe" maxlength="80" required />
         <button type="submit">add</button>
       </form>
     </div>
@@ -340,6 +416,9 @@
     };
     document.getElementById("tDays").onclick = () => { updateDays(); openView("days"); };
     document.getElementById("tSeries").onclick = () => openView("series");
+    document.getElementById("tRecipes").onclick = () => openView("recipes");
+    initMeet();
+    initRecipes();
     document.querySelectorAll("[data-back]").forEach(b => b.onclick = closeViews);
 
     chooser.classList.add("hidden");
@@ -384,10 +463,203 @@
     document.getElementById("daysNum").textContent = n;
     document.getElementById("daysSplit").textContent = splitYMD();
     document.getElementById("daysNext").innerHTML = nextMilestone(n);
+    if(typeof renderMeet === "function" && document.getElementById("meetShow")) renderMeet();
   }
   function initDays(){
     updateDays();
     document.addEventListener("visibilitychange", () => { if(!document.hidden) updateDays(); });
+  }
+
+  /* ================= next time we meet (shared) ================= */
+  let meetDate = null;   // "YYYY-MM-DD"
+  const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return {y,m,d}; };
+  function daysUntilMeet(){
+    if(!meetDate) return null;
+    return Math.round((utc(parseISO(meetDate)) - utc(todayParts())) / 86400000);
+  }
+  function renderMeet(){
+    const n = daysUntilMeet();
+    const box = document.getElementById("meetShow");
+    const tile = document.getElementById("tMeet");
+    const input = document.getElementById("meetInput");
+    if(document.activeElement !== input) input.value = meetDate || "";
+    document.getElementById("meetClear").classList.toggle("hidden", !meetDate);
+    box.innerHTML = "";
+    if(n === null || n < 0){
+      box.appendChild(el("div", "meet-empty", "not planned yet — pick a date"));
+      tile.textContent = "";
+      return;
+    }
+    const when = new Date(utc(parseISO(meetDate))).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}).toLowerCase();
+    if(n === 0){
+      box.appendChild(el("div", "meet-num", "today"));
+      box.appendChild(el("div", "meet-unit", "we see each other \u2665"));
+      tile.textContent = "see you today";
+    } else {
+      box.appendChild(el("div", "meet-num", String(n)));
+      box.appendChild(el("div", "meet-unit", n === 1 ? "day to go" : "days to go"));
+      box.appendChild(el("div", "meet-date", when));
+      tile.textContent = n === 1 ? "see you tomorrow" : `see you in ${n} days`;
+    }
+  }
+  async function loadMeet(){
+    try{
+      const r = await fetch(`${DB}/meet.json`, {cache:"no-store"});
+      if(!r.ok) throw new Error(r.status);
+      const v = await r.json();
+      meetDate = (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
+      renderMeet();
+    }catch(e){}
+  }
+  async function saveMeet(v){
+    meetDate = v; renderMeet();
+    try{
+      await fetch(`${DB}/meet.json`, v ? {method:"PUT", body:JSON.stringify(v)} : {method:"DELETE"});
+    }catch(e){ loadMeet(); }
+  }
+  function initMeet(){
+    const input = document.getElementById("meetInput");
+    input.addEventListener("change", () => { if(/^\d{4}-\d{2}-\d{2}$/.test(input.value)) saveMeet(input.value); });
+    document.getElementById("meetClear").onclick = () => saveMeet(null);
+    live("meet", loadMeet);
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) renderMeet(); });
+  }
+
+  // small helper: keep a path live via Firebase REST streaming (falls back to polling)
+  function live(path, onChange){
+    onChange();
+    if(!("EventSource" in window)){ setInterval(onChange, 10000); return; }
+    const es = new EventSource(`${DB}/${path}.json`);
+    es.addEventListener("put", onChange);
+    es.addEventListener("patch", onChange);
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) onChange(); });
+  }
+
+  /* ================= recipes (shared, rated by each of us) ================= */
+  let recipes = {};
+  const KEYS = who => ({t: who === "leon" ? "leonT" : "herT", e: who === "leon" ? "leonE" : "herE"});
+  function setRecStatus(t){ document.getElementById("recStatus").textContent = t; }
+
+  async function loadRecipes(){
+    try{
+      const r = await fetch(`${DB}/recipes.json`, {cache:"no-store"});
+      if(!r.ok) throw new Error(r.status);
+      recipes = (await r.json()) || {};
+      renderRecipes(); setRecStatus("synced");
+    }catch(e){ setRecStatus("offline"); }
+  }
+  async function patchRecipe(id, data){
+    recipes[id] = {...recipes[id]};
+    for(const k in data){ if(data[k] === null) delete recipes[id][k]; else recipes[id][k] = data[k]; }
+    renderRecipes();
+    try{
+      const r = await fetch(`${DB}/recipes/${id}.json`, {method:"PATCH", body:JSON.stringify(data)});
+      if(!r.ok) throw new Error(r.status);
+      setRecStatus("synced");
+    }catch(e){ setRecStatus("couldn't save"); loadRecipes(); }
+  }
+  async function addRecipe(ev){
+    ev.preventDefault();
+    const title = document.getElementById("recTitle").value.trim();
+    if(!title) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    const rec = {title, created: Date.now()};
+    recipes[id] = rec; renderRecipes();
+    try{
+      const r = await fetch(`${DB}/recipes/${id}.json`, {method:"PUT", body:JSON.stringify(rec)});
+      if(!r.ok) throw new Error(r.status);
+      ev.target.reset(); setRecStatus("synced");
+    }catch(e){ setRecStatus("couldn't save"); loadRecipes(); }
+  }
+  async function removeRecipe(id){
+    if(!confirm(`Remove "${recipes[id].title}" for both of you?`)) return;
+    delete recipes[id]; renderRecipes();
+    try{ await fetch(`${DB}/recipes/${id}.json`, {method:"DELETE"}); }catch(e){ loadRecipes(); }
+  }
+  function scaleRow(label, value, onSet){
+    const row = el("div", "rate");
+    row.appendChild(el("span", "lbl", label));
+    const sc = el("div", "scale");
+    for(let i = 1; i <= 10; i++){
+      const s = el("button", "seg" + (value && i <= value ? " on" : ""));
+      s.type = "button"; s.setAttribute("aria-label", `${label} ${i} of 10`);
+      s.onclick = () => onSet(i === value ? null : i);   // tap the same value again to clear
+      sc.appendChild(s);
+    }
+    row.appendChild(sc);
+    row.appendChild(el("span", "val", value ? String(value) : "\u2013"));
+    return row;
+  }
+  const avg = (a, b) => { const v = [a, b].filter(x => typeof x === "number"); return v.length ? (v.reduce((s,x)=>s+x,0)/v.length) : null; };
+  const fmt = x => x === null ? "\u2013" : (Math.round(x*10)/10).toString();
+
+  function renderRecipes(){
+    const box = document.getElementById("recipeList");
+    box.innerHTML = "";
+    const ids = Object.keys(recipes).filter(id => recipes[id] && recipes[id].title)
+      .sort((a,b) => (recipes[b].created||0) - (recipes[a].created||0));
+    renderTop(ids);
+    if(!ids.length){ box.appendChild(el("div", "empty", "nothing yet — add the first dish you cooked together")); return; }
+    const other = ME === "leon" ? "her" : "leon";
+    const mk = KEYS(ME), ok = KEYS(other);
+    ids.forEach(id => {
+      const r = recipes[id];
+      const card = el("div", "rc");
+      const head = el("div", "show-head");
+      head.appendChild(el("div", "show-title", r.title));
+      const del = el("button", "del", "\u00d7"); del.setAttribute("aria-label", "remove recipe");
+      del.onclick = () => removeRecipe(id);
+      head.appendChild(del);
+      card.appendChild(head);
+
+      const avgLine = el("div", "rc-avg");
+      avgLine.innerHTML = `together: taste <b>${fmt(avg(r.leonT, r.herT))}</b> \u00b7 effort <b>${fmt(avg(r.leonE, r.herE))}</b>`;
+      card.appendChild(avgLine);
+
+      card.appendChild(el("div", "rc-who", PEOPLE[ME].name));
+      card.appendChild(scaleRow("taste", r[mk.t], v => patchRecipe(id, {[mk.t]: v})));
+      card.appendChild(scaleRow("effort", r[mk.e], v => patchRecipe(id, {[mk.e]: v})));
+
+      const o = el("div", "rc-other");
+      o.appendChild(el("span", "who", PEOPLE[other].name.toUpperCase()));
+      const ot = r[ok.t], oe = r[ok.e];
+      o.appendChild(el("span", "", (ot || oe) ? `taste ${ot || "\u2013"} \u00b7 effort ${oe || "\u2013"}` : "not rated yet"));
+      card.appendChild(o);
+      box.appendChild(card);
+    });
+  }
+  // home tile: our current top 5, ranked by all ratings we've given (taste + effort, both of us)
+  function score(r){
+    const v = [r.leonT, r.herT, r.leonE, r.herE].filter(x => typeof x === "number");
+    return v.length ? v.reduce((s,x)=>s+x,0) / v.length : null;
+  }
+  function renderTop(ids){
+    const box = document.getElementById("topBox");
+    box.innerHTML = "";
+    const ranked = ids.map(id => ({r: recipes[id], s: score(recipes[id])}))
+      .filter(x => x.s !== null)
+      .sort((a,b) => b.s - a.s || (avg(b.r.leonT,b.r.herT)||0) - (avg(a.r.leonT,a.r.herT)||0));
+    document.getElementById("topMore").textContent = ids.length ? `${ids.length} recipe${ids.length===1?"":"s"} \u00b7 see all` : "";
+    if(!ranked.length){
+      box.appendChild(el("div", "top-empty", ids.length ? "rate a dish to rank it" : "no recipes yet"));
+      return;
+    }
+    const ol = el("ol", "top-list");
+    ranked.slice(0,5).forEach((x, i) => {
+      const li = el("li", "top-item");
+      li.appendChild(el("span", "top-rank", String(i+1)));
+      li.appendChild(el("span", "top-name", x.r.title));
+      const sc = el("span", "top-score");
+      sc.innerHTML = `<b>${fmt(avg(x.r.leonT, x.r.herT))}</b> \u00b7 <b>${fmt(avg(x.r.leonE, x.r.herE))}</b>`;
+      li.appendChild(sc);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+
+  function initRecipes(){
+    document.getElementById("recForm").onsubmit = addRecipe;
+    live("recipes", loadRecipes);
   }
 
   /* ================= series tracker (shared via Firebase) ================= */
