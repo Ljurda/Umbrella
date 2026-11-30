@@ -387,6 +387,27 @@
   </section>
 
 <script>
+  /* ================= auto-update =================
+     Bump APP_VERSION with every change. When the app is opened (or brought back to the
+     foreground) it fetches its own page fresh from the server; if the version there is
+     newer, it refreshes the browser cache and reloads itself once. */
+  const APP_VERSION = "2026-11-30.1";
+  async function checkForUpdate(){
+    try{
+      const r = await fetch(location.href, {cache: "reload"});   // also refreshes the cached copy
+      if(!r.ok) return;
+      const m = (await r.text()).match(/const APP_VERSION = "([^"]+)"/);
+      if(!m || m[1] === APP_VERSION) return;
+      let done = null;
+      try{ done = sessionStorage.getItem("updatedTo"); }catch(e){}
+      if(done === m[1]) return;                 // never loop: reload at most once per new version
+      try{ sessionStorage.setItem("updatedTo", m[1]); }catch(e){}
+      location.reload();
+    }catch(e){}
+  }
+  checkForUpdate();
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) checkForUpdate(); });
+
   const params = new URLSearchParams(location.search);
   const chooser = document.getElementById("chooser");
   const app = document.getElementById("app");
