@@ -180,6 +180,21 @@
   .scale-hint{font-family:system-ui,sans-serif;font-size:10px;color:var(--muted);letter-spacing:.04em;margin:-14px 0 22px}
   .add.one{grid-template-columns:1fr}
 
+  /* ---- now-watching tile ---- */
+  .tile.now{justify-content:center;align-items:stretch;gap:0;padding:16px 14px;text-align:left}
+  .now-title{font-style:italic;font-weight:500;font-size:clamp(24px,7.5vw,32px);line-height:1.08;margin:10px 0 16px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .now-row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;margin-top:10px}
+  .now-who{font-family:system-ui,sans-serif;font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .now-row.me .now-who{color:var(--ink)}
+  .now-ep{font-family:system-ui,sans-serif;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .now-row.me .now-ep{color:var(--ink)}
+  .now-bar{grid-column:1 / -1;height:2px;background:rgba(51,39,43,.1);border-radius:2px;overflow:hidden;margin-top:4px}
+  .now-fill{height:100%;background:var(--muted)}
+  .now-row.me .now-fill{background:var(--accent)}
+  .now-more{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:16px}
+  .now-empty{font-style:italic;font-size:17px;color:var(--muted);text-align:center;margin-top:10px}
+
   /* ---- top-5 tile ---- */
   .tile.top{justify-content:center;align-items:stretch;gap:0;padding:14px 12px;text-align:left}
   .top-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
@@ -289,9 +304,10 @@
         <span class="t-label">days</span>
         <span class="t-sub" id="tMeet"></span>
       </button>
-      <button class="tile" id="tSeries" aria-label="Our series">
-        <span class="t-big" id="tSeriesNum">–</span>
-        <span class="t-label">series</span>
+      <button class="tile now" id="tSeries" aria-label="Our series">
+        <span class="t-label">now watching</span>
+        <div id="nowBox"><div class="now-empty">–</div></div>
+        <div class="now-more" id="nowMore"></div>
       </button>
       <button class="tile top" id="tRecipes" aria-label="Our top recipes">
         <div class="top-head"><span class="t-label">top recipes</span><span class="top-cols">taste · effort</span></div>
@@ -707,6 +723,7 @@
   }
 
   async function patchShow(id, data){
+    data = {...data, created: Date.now()};   // last activity: keeps the show we're on at the top
     shows[id] = {...shows[id], ...data}; render();
     try{
       const r = await fetch(`${DB}/shows/${id}.json`, {method:"PATCH", body:JSON.stringify(data)});
@@ -796,12 +813,40 @@
     return box;
   }
 
+  // home tile: the show we're currently on = the one whose progress changed most recently
+  function renderNow(ids){
+    const box = document.getElementById("nowBox");
+    box.innerHTML = "";
+    const more = document.getElementById("nowMore");
+    if(!ids.length){
+      box.appendChild(el("div", "now-empty", "nothing yet"));
+      more.textContent = "add a series";
+      return;
+    }
+    const last = id => shows[id].created || 0;
+    const cur = [...ids].sort((a,b) => last(b) - last(a))[0];
+    const s = shows[cur];
+    box.appendChild(el("div", "now-title", s.title));
+    const other = ME === "leon" ? "her" : "leon";
+    [ME, other].forEach(who => {
+      const n = s[who] || 0, season = s[who + "S"] || 1;
+      const row = el("div", "now-row" + (who === ME ? " me" : ""));
+      row.appendChild(el("span", "now-who", PEOPLE[who].name));
+      row.appendChild(el("span", "now-ep", `S${season} \u00b7 E${n}`));
+      const bar = el("div", "now-bar"); const f = el("div", "now-fill");
+      f.style.width = (s.total ? Math.round(n / s.total * 100) : 0) + "%";
+      bar.appendChild(f); row.appendChild(bar);
+      box.appendChild(row);
+    });
+    more.textContent = ids.length > 1 ? `+ ${ids.length - 1} more \u00b7 see all` : "see all";
+  }
+
   function render(){
     const box = document.getElementById("shows");
     box.innerHTML = "";
     const ids = Object.keys(shows).filter(id => shows[id] && shows[id].title)
       .sort((a,b) => (shows[b].created||0) - (shows[a].created||0));
-    document.getElementById("tSeriesNum").textContent = ids.length;
+    renderNow(ids);
     if(!ids.length){ box.appendChild(el("div", "empty", "nothing yet — add your first series below")); return; }
     const other = ME === "leon" ? "her" : "leon";
     ids.forEach(id => {
