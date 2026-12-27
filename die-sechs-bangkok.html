@@ -286,7 +286,7 @@ const over = document.createElement("canvas"); over.width = W; over.height = H;
 const P = (u, v) => [Math.round(u * W), Math.round(v * H)];
 const SKIN = {base:"#e9b893", shade:"#c48d6a", blush:"#f0a090"};
 const CAST = [
-  {id:"leon",  name:"Leon",   tag:"Day-Trader\n& Dauerkiffer", card:"#25324f", hair:"#8d6a45", hairHi:"#b08a5e", style:"fringe", beard:"faint", beardC:"#7a5836",
+  {id:"leon",  name:"Leon",   tag:"Day-Trader\n& Dauerkiffer", card:"#25324f", hair:"#6e4f33", hairHi:"#93704c", style:"fringe", beard:"faint", beardC:"#7a5836",
    top:"#f3f4f6", topSh:"#c9ced6", pants:"#4a4d57", shoes:"#eeeeee", bare:true, speed:32},
   {id:"luca",  name:"Luca",   tag:"Gym & Ex", card:"#33232a", hair:"#2c1d17", hairHi:"#5a4032", style:"curtain", beard:"none",
    top:"#1d1c23", topSh:"#0c0b0e", pants:"#3a3a46", shoes:"#f4f4f4", bulky:true, speed:32},
@@ -2746,7 +2746,7 @@ function hdHead(g, c, o = {}){
   if(c.beard === "full"){ g.fillStyle = bc; g.beginPath(); g.moveTo(-9, -1); g.bezierCurveTo(-7.4, 3, -5.5, 3.6, -3.4 + look, 3.4); g.quadraticCurveTo(look, 2.4, 3.4 + look, 3.4); g.bezierCurveTo(5.5, 3.6, 7.4, 3, 9, -1); g.lineTo(10, 12); g.lineTo(-10, 12); g.closePath(); g.fill(); g.strokeStyle = tint(bc, 1.22); g.lineWidth = .5; for(let i = -3; i <= 3; i++){ g.beginPath(); g.moveTo(i * 2, 8 + (i % 2)); g.lineTo(i * 1.8, 10); g.stroke(); } }
   if(["stubble", "short", "stache"].includes(c.beard)){ g.fillStyle = bc; g.globalAlpha = c.beard === "short" ? .62 : c.beard === "stache" ? .34 : .4; g.beginPath(); g.moveTo(-9, 1); g.bezierCurveTo(-6, 4, -3, 3.4, 0, 3.2); g.bezierCurveTo(3, 3.4, 6, 4, 9, 1); g.lineTo(10, 12); g.lineTo(-10, 12); g.closePath(); g.fill(); g.globalAlpha = 1; }
   g.restore();
-  if(c.beard === "stache" || c.beard === "short" || c.beard === "faint"){ g.save(); if(c.beard !== "stache") g.globalAlpha = c.beard === "faint" ? .6 : .85; g.fillStyle = bc; const k = c.beard === "stache" ? 1 : .72; g.beginPath(); g.moveTo(look, 3); g.bezierCurveTo(look + 2.4, 2.6, look + 3.8 * k, 3.8, look + 4.4 * k, 5.4); g.bezierCurveTo(look + 2.6, 4.9, look + 1, 4.7, look, 4.6); g.bezierCurveTo(look - 1, 4.7, look - 2.6, 4.9, look - 4.4 * k, 5.4); g.bezierCurveTo(look - 3.8 * k, 3.8, look - 2.4, 2.6, look, 3); g.fill(); g.restore(); }
+  if(c.beard === "stache" || c.beard === "short" || c.beard === "faint"){ g.save(); if(c.beard !== "stache") g.globalAlpha = c.beard === "faint" ? .3 : .85; g.fillStyle = bc; const k = c.beard === "stache" ? 1 : c.beard === "faint" ? .6 : .72; g.beginPath(); g.moveTo(look, 3); g.bezierCurveTo(look + 2.4, 2.6, look + 3.8 * k, 3.8, look + 4.4 * k, 5.4); g.bezierCurveTo(look + 2.6, 4.9, look + 1, 4.7, look, 4.6); g.bezierCurveTo(look - 1, 4.7, look - 2.6, 4.9, look - 4.4 * k, 5.4); g.bezierCurveTo(look - 3.8 * k, 3.8, look - 2.4, 2.6, look, 3); g.fill(); g.restore(); }
   if(c.beard === "goatee"){ g.fillStyle = bc; g.beginPath(); g.ellipse(look, 9, 3, 2.6, 0, 0, TAU); g.fill(); seg(g, -2.8 + look, 4.4, 2.8 + look, 4.4, bc, 1.3); seg(g, -2.9 + look, 4.8, -2.5 + look, 8, bc, 1); seg(g, 2.9 + look, 4.8, 2.5 + look, 8, bc, 1); }
   face(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
   // mouth
