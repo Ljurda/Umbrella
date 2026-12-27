@@ -1154,12 +1154,12 @@ function sleepZ(x, y, t){
 const ATTR = {kraft:"Kraft", charme:"Charme", kopf:"Köpfchen", trink:"Trinkfest", chill:"Chill"};
 const ATTR_ORDER = ["kraft", "charme", "kopf", "trink", "chill"];
 const STATS = {
-  leon:  {kraft:2, charme:3, kopf:5, trink:3, chill:5, perk:"Börsen-Profi",  perkText:"+2 beim Traden und bei Kontrollen", tags:["trade", "kontrolle"]},
-  luca:  {kraft:5, charme:3, kopf:2, trink:5, chill:2, perk:"Ex-Maschine",   perkText:"+2 beim Trinken und längerer Turbo", tags:["trinken", "gym"]},
-  vali:  {kraft:4, charme:2, kopf:4, trink:4, chill:2, perk:"Elektriker & Löwe", perkText:"+2 bei Technik und Fußball", tags:["technik", "fussball"]},
-  konsti:{kraft:5, charme:2, kopf:2, trink:3, chill:4, perk:"Karate-Kid",    perkText:"+2 beim Kämpfen und Kiffen", tags:["kampf", "rauchen"]},
-  michi: {kraft:2, charme:5, kopf:4, trink:2, chill:3, perk:"Dr. med.",      perkText:"+2 beim Flirten, kuriert einmal den Kater", tags:["flirt"], heal:true},
-  fabi:  {kraft:1, charme:5, kopf:3, trink:3, chill:4, perk:"Gentleman",     perkText:"+2 beim Verhandeln und an jeder Tür", tags:["verhandeln", "tuer"]},
+  leon:  {kraft:2, charme:2, kopf:5, trink:3, chill:4, perk:"Börsen-Profi",  perkText:"+2 beim Traden und bei Kontrollen", tags:["trade", "kontrolle"]},
+  luca:  {kraft:5, charme:2, kopf:2, trink:5, chill:3, perk:"Ex-Maschine",   perkText:"+2 beim Trinken und längerer Turbo", tags:["trinken", "gym"]},
+  vali:  {kraft:4, charme:2, kopf:4, trink:4, chill:2, perk:"Elektriker & Löwe", perkText:"+2 bei Technik, Motoren und Fußball", tags:["technik", "fussball"]},
+  konsti:{kraft:5, charme:2, kopf:2, trink:3, chill:4, perk:"Karate-Kid",    perkText:"+2 beim Kämpfen, Kiffen und bei schnellen Reflexen", tags:["kampf", "rauchen", "reflex"]},
+  michi: {kraft:3, charme:5, kopf:4, trink:2, chill:3, perk:"Dr. med.",      perkText:"+2 beim Flirten, kuriert einmal den Kater", tags:["flirt"], heal:true},
+  fabi:  {kraft:1, charme:5, kopf:3, trink:3, chill:4, perk:"Gentleman",     perkText:"+2 beim Verhandeln, bei Reden und an jeder Tür", tags:["verhandeln", "tuer", "rede"]},
 };
 
 /* =====================================================================
@@ -1176,7 +1176,7 @@ function newRun(pid){
   const others = CAST.map(c => c.id).filter(id => id !== pid);
   G = {
     pid, groom:others[Math.floor(Math.random() * others.length)],
-    money:START_MONEY, mood:60, kater:0, healed:false,
+    money:START_MONEY, mood:50, kater:0, healed:false,
     flags:{}, log:[], wins:0, fails:0, sceneIdx:0, startedAt:Date.now(), playTime:0, clues:0,
   };
 }
@@ -1191,8 +1191,9 @@ function eff(attr, tag){
   return Math.max(1, Math.min(7, v));
 }
 const frac = e => (e - 1) / 6;   // 0..1
+let inGame = false;
 function apply(fx, text, good){
-  if(!fx) fx = {};
+  fx = {...(fx || {})}; if(inGame && fx.mood) fx.mood = fx.mood > 0 ? Math.max(2, Math.round(fx.mood * .3)) : -Math.max(2, Math.round(-fx.mood * .5));
   if(fx.money) G.money = Math.max(0, G.money + fx.money);
   if(fx.mood) G.mood = Math.max(0, Math.min(100, G.mood + fx.mood));
   if(fx.kater){
@@ -1693,10 +1694,10 @@ function tickMG(dt){
    ===================================================================== */
 function finishTask(t, res){
   const ok = res.ok;
-  if(ok) G.wins++; else G.fails++;
+  if(!t.free){ if(ok) G.wins++; else G.fails++; } inGame = true; try {
   if(t.onResult){ t.onResult(res); }
   else if(ok){ apply(t.win, t.winText, true); }
-  else { apply(t.lose, t.loseText, false); }
+  else { apply(t.lose, t.loseText, false); } } finally { inGame = false; }
   if(ok || !t.retry) t.done = true;
   if(!ok && t.closeOnFail) { t.closed = true; t.done = false; }
   if(ok && t.winSay) note(t.winSayWho || "player", t.winSay, 1.8);
@@ -3013,15 +3014,15 @@ SCENES.biergarten = () => {
     id:"biergarten", hd:true, place:"LEVEL 1 · BIERGARTEN",
     paintHD:paintBiergarten,
     intro:{kicker:"Level 1 · Freitag, 18:30 · München", title:"Abschied im Biergarten",
-      body:`Morgen früh geht der Flieger nach Bangkok: JGA von ${groomName()}! Erst Wettexen am Stammtisch, dann per E-Scooter zur S-Bahn.`},
+      body:`Morgen geht der Flieger nach Bangkok: JGA von ${groomName()}! Erst Wettexen am Stammtisch, dann per E-Scooter zur S-Bahn.`},
     spawn:[74, 206, 1, [0, 1]], bounds:[10, 66, 152, 234], exit:null, exitLabel:"",
     spots:[[88, 122, "drink", -1], [36, 150, "talk", 1], [98, 168, "phone", 1], [44, 212, "smokeSolo", 1], [90, 84, "drink", 1], [116, 176, "drink", -1], [70, 150, "talk", -1], [106, 208, "idle", 1], [40, 92, "cheer", -1]],
     goalText:() => { const a = s.tasks.find(t => t.id === "exen"); return !a.done ? "Ziel: Wettexen am Stammtisch" : "Ziel: E-Scooter-Rennen zur S-Bahn (rechts unten)"; },
     tasks:[
       personTask({id:"exen", label:"Wettexen gegen den Stammtisch", verb:"Exen", required:true, pos:[stam[0], stam[1] + 14], stand:[stam[0], stam[1] + 20], anim:"drink",
         mg:{type:"arcade", kind:"exen", title:"Wettexen gegen Sepp", hint:"Halten kippt die Maß, loslassen setzt ab. Rachen nicht überlaufen lassen, rechtzeitig Luft holen – und schneller sein als Sepp.", attr:"trink", tag:"trinken"},
-        win:{mood:10, money:60}, winText:"Wettexen gewonnen: Der Stammtisch zahlt 60 €.", winSay:"EX!",
-        lose:{kater:1, money:-60, mood:-5}, loseText:"Wettexen verloren: Runde für den Stammtisch und schon leicht angeschlagen.", loseSay:"Urgh …"}),
+        win:{mood:10, money:40}, winText:"Wettexen gewonnen: Der Stammtisch zahlt 40 €.", winSay:"EX!",
+        lose:{kater:1, money:-40, mood:-5}, loseText:"Wettexen verloren: Runde für den Stammtisch und schon leicht angeschlagen.", loseSay:"Urgh …"}),
       personTask({id:"rennen", label:"E-Scooter-Rennen zur S-Bahn", verb:"Losfahren", required:true, cond:() => s.tasks[0].done, pos:[sb[0] - 8, sb[1] + 4], stand:[sb[0] - 16, sb[1] + 8],
         mg:{type:"arcade", kind:"race", title:"Rennen zur S-Bahn", hint:"Joystick lenkt, A zündet den Turbo. Blitze laden den Akku. Hütchen, Pfützen und Enten bremsen dich.", attr:"kraft", tag:"gym"},
         onResult:r => {
@@ -3031,11 +3032,11 @@ SCENES.biergarten = () => {
           setTimeout(() => leaveScene(), 1100);
         }}),
       personTask({id:"quiz", label:"Resis Biergarten-Quiz", verb:"Quizzen", pos:quiz, stand:[quiz[0], quiz[1] + 7], anim:"talk",
-        mg:{type:"arcade", kind:"quiz", title:"Resis Biergarten-Quiz", hint:"Mit jeder richtigen Antwort wächst der Topf. Nimm das Geld oder riskier die nächste Frage. Eine falsche Antwort, und der Topf ist weg.", attr:"kopf"},
-        onResult:r => { if(r.pot > 0) apply({money:r.pot, mood:r.pot >= 100 ? 10 : 4}, `Biergarten-Quiz: ${r.pot} € abgeräumt.`, true); else apply({mood:-4}, "Beim Quiz zu hoch gepokert: Topf weg.", false); }}),
+        mg:{type:"arcade", kind:"quiz", title:"Resis Biergarten-Quiz", hint:"Ab drei richtigen Antworten hast du gewonnen. Danach: Topf nehmen oder weiter riskieren? Eine falsche Antwort, und alles ist weg.", attr:"kopf"},
+        onResult:r => { if(r.pot > 0) apply({money:r.pot, mood:r.pot >= 40 ? 9 : 4}, `Biergarten-Quiz: ${r.pot} € abgeräumt.`, r.ok); else apply({mood:-4}, "Beim Quiz zu hoch gepokert: Topf weg.", false); }}),
       personTask({id:"schach", label:"Schach gegen Alfons", verb:"Schach", pos:[chess[0], chess[1] + 14], stand:[chess[0] - 4, chess[1] + 20], anim:"talk",
         mg:{type:"arcade", kind:"chess", title:"Alfons' Schachrätsel", hint:"Du spielst Weiß. Zwei Rätsel: erst Matt in 1, dann Matt in 2. Figur antippen, Zielfeld antippen. Drei Fehler, dann hat Alfons gewonnen.", attr:"kopf"},
-        win:{mood:8, money:80}, winText:"Alfons schachmatt gesetzt: 80 € und sein ehrlicher Respekt.", winSay:"Schachmatt!",
+        win:{mood:8, money:50}, winText:"Alfons schachmatt gesetzt: 50 € und sein ehrlicher Respekt.", winSay:"Schachmatt!",
         lose:{mood:-3, money:-20}, loseText:"Gegen Alfons verloren. Er spielt hier seit 1974.", loseSay:"Noch mal zur Schule …"}),
       personTask({id:"loewen", label:"Elfmeterschießen für 1860", verb:"Schießen", pos:[tvp[0] + 6, tvp[1] + 10], stand:[tvp[0] + 10, tvp[1] + 14], anim:"cheer",
         mg:{type:"arcade", kind:"elfer", title:"Elfmeter für die Löwen", hint:"Wisch vom Ball Richtung Tor. Schneller Wisch = harter Schuss, Bogen im Wisch = Effet. Der Torwart liest gerade Schüsse! 3 von 5 müssen rein.", attr:"chill", tag:"fussball"},
@@ -3053,6 +3054,7 @@ SCENES.biergarten = () => {
         {y:170, draw:() => tableHD(140, 172, 30, [], {brezn:1})},
         {y:57, draw:() => { ctx.save(); ctx.beginPath(); ctx.rect(80, 10, 80, 38); ctx.clip(); drawCharHD(NPCS.resi, 112, 62, {face:1, frame:1, pose:Math.sin(T) > .3 ? "front" : "wave", look:0}); ctx.restore(); }},
         ...(has("loewen") ? [{y:tv.y, draw:() => tvHD(tv.x, tv.y, T < tv.flash)}] : []),
+        ...(has("joint") ? [{y:smoke[1] - 2, draw:() => { const g = ctx, x = smoke[0] - 9, y = smoke[1] - 2; ell(g, x, y + 1, 9, 2.6, "rgba(20,10,10,.35)"); box(g, x - 7, y - 17, 14, 18, 3, "#8a5530", INK, 1); [-12, -4].forEach(d => seg(g, x - 7, y + d, x + 7, y + d, "#c9ced4", 1.6)); ell(g, x, y - 17, 7, 2.4, "#a5683a", INK, .9); ell(g, x, y - 18, 3, 1.2, "#c9ced4", INK, .6); for(let i = 0; i < 2; i++){ const k = (T * .4 + i * .5) % 1; ell(g, x + Math.sin(T * 2 + i * 3) * 2, y - 20 - k * 16, 1.5 + k * 3, 1.5 + k * 3, `rgba(235,240,235,${.45 * (1 - k)})`); } }}] : []),
         {y:sb[1], draw:() => scooterStand(sb[0], sb[1])},
         {y:178, draw:() => treeHD(8, 178)},
       ];
@@ -3149,7 +3151,7 @@ const QUESTIONS = [
   [5, "Wie heißt die Angst vor engen Räumen?", "Klaustrophobie", "Agoraphobie", "Akrophobie", "Arachnophobie"], [5, "Wer komponierte „Die Zauberflöte“?", "Mozart", "Beethoven", "Haydn", "Wagner"], [5, "Welcher Vertrag beendete 1648 den Dreißigjährigen Krieg?", "Westfälischer Friede", "Wiener Kongress", "Versailler Vertrag", "Augsburger Religionsfriede"], [5, "Wie viele Bits hat ein Byte?", "8", "4", "16", "10"],
 ];
 ARC.quiz = (p, e, f) => {
-  const POT = [10, 25, 50, 100, 200]; let lvl = 0, pot = 0, q = null, order = [], until = 0, phase = "wait", mood = "smile", joker = e >= 4 ? 2 : 1; const time = 13 + f * 6, used = new Set();
+  const POT = [10, 20, 40, 60, 80]; let lvl = 0, pot = 0, q = null, order = [], until = 0, phase = "wait", mood = "smile", joker = e >= 4 ? 2 : 1; const time = 13 + f * 6, used = new Set();
   const A = () => arc && arc.kindQ;
   function ask(){
     const pool = QUESTIONS.filter(x => x[0] === lvl + 1 && !used.has(x)); q = pick(pool); used.add(q); order = [2, 3, 4, 5].sort(() => Math.random() - .5); phase = "ask"; until = T + time; mood = "smile"; draw();
@@ -3169,7 +3171,7 @@ ARC.quiz = (p, e, f) => {
   function offer(){
     phase = "offer"; mgTitle.textContent = `${pot} € im Topf`; mgHint.textContent = "Resi grinst: „Aufhören oder weiter?“";
     mgBody.innerHTML = `<div class="choices"><button type="button" id="qzGo"><span>Weiter um ${POT[lvl]} €</span><em>Risiko</em></button><button type="button" id="qzTake"><span>${pot} € nehmen</span><em>sicher</em></button></div>`;
-    document.getElementById("qzGo").addEventListener("click", ask); document.getElementById("qzTake").addEventListener("click", () => { if(phase === "offer") arcEnd(true, lvl / 5, `${pot} €!`, {pot}); });
+    document.getElementById("qzGo").addEventListener("click", ask); document.getElementById("qzTake").addEventListener("click", () => { if(phase === "offer") arcEnd(lvl >= 3, lvl / 5, lvl >= 3 ? `${pot} €!` : `NUR ${pot} €`, {pot}); });
   }
   return {
     hd:true, label:"tippen", goal:() => `Quiz · Topf ${pot} €`, onA(){}, get q(){ return {phase, q, order}; }, answer,
@@ -3413,7 +3415,7 @@ function paintSbahn(g){
   // front wall with cab door, line map, display
   const wl = g.createLinearGradient(0, 0, 0, 46); wl.addColorStop(0, "#aeb7c4"); wl.addColorStop(1, "#e6eaf0"); g.fillStyle = wl; g.fillRect(12, 0, 136, 46); g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(12, 46); g.lineTo(148, 46); g.stroke();
   box(g, 66, 16, 28, 30, 2, "#8d97a6", INK, .9); box(g, 70, 20, 20, 13, 2, "#1c2c48", INK, .8); ell(g, 90, 38, 1.2, 1.2, "#e8b93a", INK, .4);
-  box(g, 18, 18, 42, 20, 1.5, "#f8fafc", INK, .8); [["#2b9a4a", 23], ["#c8323c", 27.5], ["#2f6fae", 32]].forEach(([c, y], i) => { seg(g, 22, y, 56, y + (i - 1) * 2, c, 1.3); for(let k = 0; k < 6; k++) ell(g, 24 + k * 6, y + (i - 1) * 2 * k / 6, .9, .9, "#fff", INK, .4); }); box(g, 100, 18, 42, 20, 1.5, "#f8fafc", INK, .8); txt(g, "Bitte keine", 121, 23, 4, "#c8323c", "center", {out:0, body:1, w:500}); txt(g, "JGAs vor", 121, 28.6, 4.6, "#241a26", "center", {out:0, body:1, w:500}); txt(g, "6 Uhr früh", 121, 34, 4, "#c8323c", "center", {out:0, body:1, w:500});
+  box(g, 18, 18, 42, 20, 1.5, "#f8fafc", INK, .8); [["#2b9a4a", 23], ["#c8323c", 27.5], ["#2f6fae", 32]].forEach(([c, y], i) => { seg(g, 22, y, 56, y + (i - 1) * 2, c, 1.3); for(let k = 0; k < 6; k++) ell(g, 24 + k * 6, y + (i - 1) * 2 * k / 6, .9, .9, "#fff", INK, .4); }); box(g, 100, 18, 42, 20, 1.5, "#f8fafc", INK, .8); txt(g, "Bitte keine", 121, 23, 4, "#c8323c", "center", {out:0, body:1, w:500}); txt(g, "JGAs vor", 121, 28.6, 4.6, "#241a26", "center", {out:0, body:1, w:500}); txt(g, "18 Uhr", 121, 34, 4, "#c8323c", "center", {out:0, body:1, w:500});
   // seats
   SEATROWS.forEach(y => [[18, 0], [104, 1]].forEach(([x, r]) => { ell(g, x + 19, y + 3, 21, 3, "rgba(10,14,34,.3)"); box(g, x, y - 26, 38, 20, 4, "#23479a", INK, .9); [0, 1].forEach(k => { box(g, x + 1.6 + k * 17.8, y - 24.4, 17, 16, 3, "#2f5bbd"); for(let a = 0; a < 6; a++) for(let b = 0; b < 4; b++) if((a + b) % 2){ g.fillStyle = "rgba(150,195,255,.35)"; g.fillRect(x + 4 + k * 17.8 + a * 2.3, y - 22 + b * 3.4, 1.3, 1.3); } box(g, x + 4 + k * 17.8, y - 28.5, 12, 6, 2.4, "#1b3879", INK, .6); }); box(g, x - .5, y - 9, 39, 7, 2.6, "#3a69cf", INK, .9); box(g, x + 2, y - 2.5, 35, 2.6, .8, "#6b7484", INK, .5); box(g, r ? x - 2.4 : x + 37.4, y - 18, 3, 15, 1.4, "#e8b93a", INK, .6); }));
   // tail wall / door area
@@ -3433,7 +3435,7 @@ SCENES.sbahn = () => {
   const seatPos = [[27, 0], [45, 0], [113, 1], [131, 1]], pass = [[0, 3, 1], [1, 1, 2], [3, 2, 6]];
   const s = {
     id:"sbahn", hd:true, place:"LEVEL 2 · S8 RICHTUNG FLUGHAFEN", paintHD:paintSbahn, speedK:1, roll:0,
-    intro:{kicker:"Level 2 · Samstag, 05:12 · S8", title:"Nächster Halt: Flughafen",
+    intro:{kicker:"Level 2 · Samstag, 15:12 · S8", title:"Nächster Halt: Flughafen",
       body:`${groomName()} schläft, mit den Tickets in der Innentasche. Und vorne steigt ein Kontrolleur ein. Fünf Tickets, sechs Leute: Das wird knapp.`},
     spawn:[80, 214, 1, [0, 1]], hidden:[G.groom], bounds:[62, 74, 98, 236], exit:[80, 234, 14], exitLabel:"Aussteigen",
     spots:[[66, 110, "phone", 1], [94, 126, "talk", -1], [66, 150, "drink", 1], [94, 104, "idle", -1], [68, 186, "phone", 1], [92, 208, "talk", -1], [80, 90, "drink", 1]],
@@ -3446,15 +3448,15 @@ SCENES.sbahn = () => {
           else { G.flags.noTickets = true; wakeGroom(s, [96, gs[1] + 6]); apply({mood:-3}, `${groomName()} schreckt hoch, die Tickets fallen in den Heizungsschlitz.`, false); note("groom", "HÄ?! Wo sind wir?", 1.8); }
         }}),
       personTask({id:"kontrolle", label:"Am Kontrolleur vorbei", verb:"Schleichen", required:true, cond:() => s.tasks[0].done, pos:[80, 84], stand:[80, 98],
-        mg:{type:"arcade", kind:"sneak", title:"Der sechste Mann", hint:"Halten = schleichen. Loslassen, sobald er sich umdreht! Mit dem Joystick weichst du Flaschen aus.", attr:"chill", tag:"kontrolle"},
+        mg:{type:"arcade", kind:"sneak", title:"Der sechste Mann", hint:"Halten = schleichen. Loslassen, sobald er sich umdreht! Mit dem Joystick weichst du Flaschen aus.", attr:"charme", tag:"kontrolle"},
         onStart(){ this.mg.title = G.flags.noTickets ? "Schwarzfahrer" : "Der sechste Mann"; },
-        onResult:r => { if(r.ok) apply({mood:8}, G.flags.noTickets ? "Komplett ohne Tickets am Kontrolleur vorbeigeschlichen. Legendär." : "Fünf Tickets, sechs Leute, null Strafe.", true); else apply({money:G.flags.noTickets ? -120 : -60, mood:-5}, `Erwischt! ${G.flags.noTickets ? "120 € Strafe für die Truppe" : "60 € Strafe"}.`, false); ctrl.gone = true; }}),
+        onResult:r => { if(r.ok) apply({mood:8}, G.flags.noTickets ? "Komplett ohne Tickets am Kontrolleur vorbeigeschlichen. Legendär." : "Fünf Tickets, sechs Leute, null Strafe.", true); else apply({money:G.flags.noTickets ? -100 : -60, mood:-5}, `Erwischt! ${G.flags.noTickets ? "100 € Strafe für die Truppe" : "60 € Strafe"}.`, false); ctrl.gone = true; }}),
       personTask({id:"signal", label:"Signalstörung beheben", verb:"Schaltkasten", pos:[104, 78], stand:[96, 84], anim:"write",
         mg:{type:"arcade", kind:"signal", title:"Signalstörung", hint:"Typisch S-Bahn. Tipp auf die Kabel, um sie zu drehen, und verbinde den Strom mit allen drei Signallampen, bevor die Zeit abläuft.", attr:"kopf", tag:"technik"},
         onResult:r => { sig = true; if(r.ok){ G.flags.onTime = true; apply({mood:8}, "Signalstörung selbst behoben: Die S8 ist pünktlich. Der Lokführer weint vor Glück.", true); note("player", "Läuft!", 1.4); } else apply({mood:-5}, "S-Bahn mit 25 Minuten Verspätung. Am Flughafen wird es knapp.", false); }}),
       personTask({id:"trade", label:"News-Trading am Handy", verb:"Traden", pos:[70, 200], stand:[72, 202], anim:"phone",
         mg:{type:"arcade", kind:"news", title:"News-Trading", hint:"Gute Schlagzeile: oben halten. Schlechte: unten halten. Telegram-Tipps lügen immer. Ziel: +15 %.", attr:"kopf", tag:"trade"},
-        onResult:r => { const bonus = G.pid === "leon" ? 80 : 0; if(r.ok) apply({money:140 + bonus, mood:4}, `News-Trading in der S8: +${140 + bonus} € für die Gruppenkasse.`, true); else apply({money:r.pnl < 0 ? -90 : 0}, r.pnl < 0 ? "Verzockt: −90 €. Die Jungs lachen." : "Beim Trading knapp am Ziel vorbei. Null auf null.", r.pnl >= 0); }}),
+        onResult:r => { const bonus = G.pid === "leon" ? 20 : 0; if(r.ok) apply({money:50 + bonus, mood:4}, `News-Trading in der S8: +${50 + bonus} € für die Gruppenkasse.`, true); else apply({money:r.pnl < 0 ? -40 : 0}, r.pnl < 0 ? "Verzockt: −40 €. Die Jungs lachen." : "Beim Trading knapp am Ziel vorbei. Null auf null.", r.pnl >= 0); }}),
       personTask({id:"surf", label:"Freihändig stehen", verb:"Stehen", pos:[90, 150], stand:[86, 152],
         mg:{type:"arcade", kind:"surf", title:"Freihändig!", hint:"Wer zuerst umfällt, zahlt. Lehn dich mit dem Joystick (oder Finger links/rechts) gegen die Kurve. Der Pfeil zeigt, wohin es dich gleich drückt.", attr:"kraft", tag:"gym"},
         win:{mood:9, money:30}, winText:"Freihändig in der S8: als Letzter gestanden, 30 € kassiert.", winSay:"Wie angewurzelt!",
@@ -3567,7 +3569,7 @@ ARC.sneak = (p, e, f) => {
 
 /* ---------------- Signal puzzle: rotate cables ---------------- */
 ARC.signal = (p, e, f) => {
-  const N = 5, M = 6, CS = 27, OX = 12.5, OY = 46, TIME = 66 + f * 26, D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; const id = (c, r) => r * N + c, cell = Array.from({length:N * M}, () => ({m:0, rot:0, vis:0, lock:false}));
+  const N = 5, M = 6, CS = 27, OX = 12.5, OY = 46, TIME = 78 + f * 20, D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; const id = (c, r) => r * N + c, cell = Array.from({length:N * M}, () => ({m:0, rot:0, vis:0, lock:false}));
   const src = id(2, M - 1), seen = new Set([src]), st = [src]; while(st.length){ const i = st[st.length - 1 - (Math.random() < .3 ? (Math.random() * Math.min(3, st.length)) | 0 : 0)], c = i % N, r = i / N | 0, op = D.map(([a, b], k) => [c + a, r + b, k]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < M && !seen.has(id(a, b))); if(!op.length){ st.splice(st.indexOf(i), 1); continue; } const [a, b, k] = pick(op), j = id(a, b); cell[i].m |= 1 << k; cell[j].m |= 1 << ((k + 2) % 4); seen.add(j); st.push(j); }
   const bits = m => [0, 1, 2, 3].filter(k => m >> k & 1).length, rotm = (m, n) => { for(let i = 0; i < n; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
   const leaves = cell.map((c, i) => i).filter(i => bits(cell[i].m) === 1 && i !== src).sort((a, b) => (a / N | 0) - (b / N | 0) || Math.random() - .5), lamps = []; leaves.forEach(i => { if(lamps.length < 3 && !lamps.some(j => Math.abs(j % N - i % N) + Math.abs((j / N | 0) - (i / N | 0)) < 2)) lamps.push(i); }); leaves.forEach(i => { if(lamps.length < 3 && !lamps.includes(i)) lamps.push(i); });
@@ -3664,7 +3666,7 @@ function paintAirport(g){
   for(let i = 0; i < 5; i++){ g.fillStyle = "rgba(255,226,180,.24)"; g.beginPath(); g.moveTo(4 + i * 32, 62); g.lineTo(28 + i * 32, 62); g.lineTo(44 + i * 32, 150); g.lineTo(14 + i * 32, 150); g.closePath(); g.fill(); }
   g.strokeStyle = "#ffcf4d"; g.lineWidth = 2.2; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(80, H); g.lineTo(80, 118); g.stroke(); g.setLineDash([]);
   // check-in (left)
-  if(has("koffer")) box(g, 0, 102, 54, 8, 1, "#1f3f7a", INK, .8), txt(g, "CHECK-IN 12", 27, 106.4, 5.4, "#fff", "center", {out:0}); g.fillStyle = "rgba(20,30,60,.12)"; g.fillRect(2, 125, 50, 24);
+  if(has("koffer")) box(g, 0, 102, 54, 8, 1, "#1f3f7a", INK, .8), txt(g, "CHECK-IN 12", 27, 106.4, 5.4, "#fff", "center", {out:0}); if(has("koffer")){ g.fillStyle = "rgba(20,30,60,.12)"; g.fillRect(2, 125, 50, 24); }
   // duty free (right)
   if(has("huetchen")){ box(g, 106, 122, 56, 40, 1.5, "#4a1f3a", INK, .9); box(g, 106, 113, 56, 9, 1, "#c23b7a", INK, .8); txt(g, "DUTY FREE", 133, 118, 6, "#fff", "center", {out:0}); [131, 142].forEach((y, r) => { box(g, 110, y + 6, 50, 2, .5, "#e8bd4a", INK, .4); for(let i = 0; i < 8; i++){ const c = ["#ff8aa0", "#7cc0ec", "#ffcf4d", "#5fe39b", "#c9a8ff"][(i + r * 2) % 5]; box(g, 112 + i * 6, y, 4, 6, .8, c, INK, .4); box(g, 113.2 + i * 6, y - 2, 1.6, 2.4, .3, "#3a2a34"); } }); glow(g, 133, 140, 32, "rgba(255,150,200,.35)"); }
   // curling lane painted on floor
@@ -3676,7 +3678,7 @@ SCENES.airport = () => {
   const ci = [27, 146], sec = [80, 92], shop = [128, 166], cur = [128, 206]; let secure = false, slow = 0; const walkers = REISE.slice(0, 1).map((c, i) => ({c, x:[20, 130, 60, 150][i], y:[176, 186, 228, 222][i], v:[15, -18, 21, -13][i]}));
   const s = {
     id:"airport", hd:true, place:"LEVEL 3 · FLUGHAFEN MÜNCHEN T2", paintHD:paintAirport,
-    intro:{kicker:"Level 3 · Samstag, 06:05 · Terminal 2", title:"Boarding in Kürze",
+    intro:{kicker:"Level 3 · Samstag, 17:05 · Terminal 2", title:"Boarding in Kürze",
       body:`${G.flags.onTime ? "Dank deiner Signal-Reparatur seid ihr früh dran." : "Die S-Bahn war zu spät, es ist knapp."} Erst durch die Sicherheitskontrolle, dann Sprint zum Gate. Wer den Flieger verpasst, fliegt über Doha.`},
     spawn:[80, 222, 1, [0, 1]], bounds:[10, 98, 150, 236], exit:null, exitLabel:"",
     spots:[[60, 164, "phone", 1], [94, 176, "talk", -1], [40, 192, "talk", 1], [84, 214, "phone", -1], [62, 128, "idle", 1], [92, 144, "cheer", -1], [24, 206, "phone", 1], [56, 226, "talk", 1]],
@@ -3686,14 +3688,14 @@ SCENES.airport = () => {
         mg:{type:"arcade", kind:"pack", title:"Koffer-Puzzle", hint:"Zieh die Sachen in den Koffer. Wenn alles passt, geht er zu. Was übrig bleibt, kostet 15 € pro Teil. A schließt den Koffer vorzeitig.", attr:"kopf"},
         onResult:r => { if(!r.left) apply({mood:7}, "Koffer perfekt gepackt. Marie Kondo wäre stolz.", true); else apply({money:-15 * r.left, mood:-2}, `${r.left} Teile passten nicht rein: ${15 * r.left} € Übergepäck.`, false); }}),
       personTask({id:"security", label:"Sicherheitskontrolle", verb:"Kontrolle", required:true, pos:[sec[0], sec[1] + 8], stand:[sec[0], sec[1] + 16],
-        mg:{type:"arcade", kind:"xray", title:"Röntgenblick", hint:"Tipp alles an, was raus muss: Messer, Hammer, Böller, Joint und VOLLE Maß. Alles andere darf durch.", attr:"chill", tag:"kontrolle"},
+        mg:{type:"arcade", kind:"xray", title:"Röntgenblick", hint:"Tipp alles an, was raus muss: Messer, Hammer, Böller, Joint und VOLLE Maß. Alles andere darf durch.", attr:"kopf", tag:"kontrolle"},
         onResult:r => { secure = true; if(r.ok) apply({mood:5}, "Alle Verbotenen aussortiert, bevor der Beamte zurück war.", true); else { slow = 4; apply({mood:-5}, "Nachkontrolle mit Handschuhen. Wertvolle Zeit verloren.", false); } note("player", "Boarding läuft! LAUFT!", 2); }}),
       personTask({id:"sprint", label:"Sprint zum Gate", verb:"Rennen", required:true, cond:() => secure, pos:[sec[0], sec[1] + 6], stand:[sec[0], sec[1] + 12],
-        mg:{type:"arcade", kind:"sprint", title:"Sprint zum Gate", hint:"Links/rechts wischen wechselt die Spur, nach oben springt. An Kreuzungen dem Schild zu DEINEM Gate folgen!", attr:"kraft"},
+        mg:{type:"arcade", kind:"sprint", title:"Sprint zum Gate", hint:"Links/rechts wischen wechselt die Spur, nach oben springt. An Kreuzungen dem Schild zu DEINEM Gate folgen!", attr:"kraft", tag:"reflex"},
         onStart(){ this.mg.slow = slow; this.mg.bonus = G.flags.onTime ? 3 : 0; },
-        onResult:r => { if(r.ok) apply({mood:10}, "Last-Minute ans Gate gesprintet. Flug erwischt!", true); else { G.flags.missedFlight = true; apply({money:-250, kater:1, mood:-15}, "Flug verpasst! Umbuchung über Doha: 250 € und eine Nacht im Transit.", false); } setTimeout(() => leaveScene(), 1000); }}),
+        onResult:r => { if(r.ok) apply({mood:10}, "Last-Minute ans Gate gesprintet. Flug erwischt!", true); else { G.flags.missedFlight = true; apply({money:-120, kater:1, mood:-12}, "Flug verpasst! Umbuchung über Doha: 120 € und eine Nacht im Transit.", false); } setTimeout(() => leaveScene(), 1000); }}),
       personTask({id:"huetchen", label:"Duty-Free-Hütchenspiel", verb:"Spielen", pos:[shop[0], shop[1] + 4], stand:[shop[0] - 6, shop[1] + 10], anim:"talk",
-        mg:{type:"arcade", kind:"shell", title:"Wo ist der Whisky?", hint:"Merk dir die Box mit der Flasche und verlier sie nicht aus den Augen. Drei Runden, jede schneller. Zwei Treffer gewinnen.", attr:"kopf"},
+        mg:{type:"arcade", kind:"shell", title:"Wo ist der Whisky?", hint:"Merk dir die Box mit der Flasche und verlier sie nicht aus den Augen. Drei Runden, jede schneller. Zwei Treffer gewinnen.", attr:"charme"},
         win:{mood:7, money:60}, winText:"Duty-Free-Hütchenspiel gewonnen: Whisky für 60 € weiterverkauft.", winSay:"Augen wie ein Adler!",
         lose:{mood:-2, money:-30}, loseText:"Beim Hütchenspiel verloren: 30 € für ein leeres Parfüm."}),
       personTask({id:"curling", label:"Koffer-Curling", verb:"Curling", pos:[cur[0] - 6, cur[1] + 8], stand:[cur[0] - 12, cur[1] + 16], anim:"cheer",
@@ -3708,7 +3710,7 @@ SCENES.airport = () => {
       arr.push({y:sec[1], draw:() => { const g = ctx, [x, y] = sec; [[-22, 1], [22, 1]].forEach(([d]) => { box(g, x + d - 3, y - 42, 6, 44, 1.4, "#c3cbd8", INK, .9); }); box(g, x - 25, y - 47, 50, 8, 2, "#22314f", INK, .9); txt(g, "SICHERHEIT", x, y - 42.6, 5.6, "#fff", "center", {out:0}); ell(g, x - 22, y - 30, 1.6, 1.6, secure ? "#4dff8f" : Math.floor(T * 2) % 2 ? "#ff5a4a" : "#7a2430", INK, .5); box(g, x + 29, y - 13, 46, 9, 1.5, "#4a5262", INK, .8); box(g, x + 38, y - 24, 22, 15, 2, "#dfe5ec", INK, .8); txt(g, "X-RAY", x + 49, y - 17, 4.6, "#2f6fae", "center", {out:0}); const k = (T * 9) % 40; g.save(); g.beginPath(); g.rect(x + 29, y - 22, 9, 18); g.rect(x + 60, y - 22, 15, 18); g.clip(); kofferHD(g, x + 30 + k, y - 9, "#2f8f86", .7); g.restore(); drawCharHD(NPCS.polizist, x - 13, y - 1, {face:1, frame:1, pose:"front", look:.5}); if(secure){ txt(g, "GATE B12 ▲", x, y - 54, 7, "#ffcf4d"); } }});
       if(has("huetchen")) arr.push({y:shop[1] - 8, draw:() => { const g = ctx; drawCharHD(NPCS.duty, shop[0] + 4, shop[1] - 8, {face:-1, frame:1, pose:"front", look:0}); box(g, shop[0] - 18, shop[1] - 13, 40, 12, 1.5, "#c23b7a", INK, .9); [-10, 1, 12].forEach((d, i) => box(g, shop[0] + d - 3, shop[1] - 19 - Math.max(0, Math.sin(T * 3 + i * 2)) * 2, 7, 7, 1, ["#7cc0ec", "#ffcf4d", "#5fe39b"][i], INK, .6)); }});
       if(has("curling")) arr.push({y:cur[1] + 1, draw:() => { kofferHD(ctx, cur[0] + 3, cur[1] + 1, "#e0a02e", .9, .1); kofferHD(ctx, cur[0] - 10, cur[1] + 4, "#2f6fae", .9, -.15); }});
-      arr.push({y:64, draw:() => { const g = ctx; box(g, 4, 66, 50, 34, 2, "#14182a", INK, 1.1); seg(g, 16, 66, 16, 58, "#6b7280", 1.4); seg(g, 42, 66, 42, 58, "#6b7280", 1.4); txt(g, "ABFLUG", 29, 71.4, 5.4, "#ffcf4d", "center", {out:0}); [["06:35 BKK", secure ? "LAST CALL" : "BOARDING"], ["06:50 PALMA", "OK"], ["07:05 PARIS", "OK"], ["07:20 DOHA", "OK"]].forEach(([a, b], i) => { const hot = !i && Math.floor(T * 2) % 2; txt(g, a, 7, 78 + i * 5.6, 3.7, i ? "#cfd8ea" : "#ffe9a8", "left", {out:0, body:1, w:500}); txt(g, b, 51, 78 + i * 5.6, 3.5, i ? "#7fd8a0" : hot ? "#ff5a4a" : "#ffcf4d", "right", {out:0, body:1, w:500}); }); }});
+      arr.push({y:64, draw:() => { const g = ctx; box(g, 4, 66, 50, 34, 2, "#14182a", INK, 1.1); seg(g, 16, 66, 16, 58, "#6b7280", 1.4); seg(g, 42, 66, 42, 58, "#6b7280", 1.4); txt(g, "ABFLUG", 29, 71.4, 5.4, "#ffcf4d", "center", {out:0}); [["17:35 BKK", secure ? "LAST CALL" : "BOARDING"], ["17:50 PALMA", "OK"], ["18:05 PARIS", "OK"], ["18:20 DOHA", "OK"]].forEach(([a, b], i) => { const hot = !i && Math.floor(T * 2) % 2; txt(g, a, 7, 78 + i * 5.6, 3.7, i ? "#cfd8ea" : "#ffe9a8", "left", {out:0, body:1, w:500}); txt(g, b, 51, 78 + i * 5.6, 3.5, i ? "#7fd8a0" : hot ? "#ff5a4a" : "#ffcf4d", "right", {out:0, body:1, w:500}); }); }});
       return arr;
     },
     fxTop(){ const g = ctx; const k = (T * .05) % 1; planeHD(g, 190 - k * 260, 10 + Math.sin(k * 5) * 1, .22); const vg = g.createRadialGradient(80, 120, 90, 80, 120, 190); vg.addColorStop(0, "rgba(40,24,70,0)"); vg.addColorStop(1, "rgba(40,24,70,.42)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
@@ -3875,14 +3877,14 @@ SCENES.flight = () => {
   const missed = G.flags.missedFlight, away = CAST.map(c => c.id).filter(i => i !== G.pid && i !== G.groom).sort(() => Math.random() - .5).slice(0, 2), seats = {}; seats["1-2"] = G.groom; seats["1-1"] = away[0]; seats["2-3"] = away[1]; let shake = 0, crewY = 92, crewD = 1;
   const gx = FSEAT[2], gy = FROWS[1], s = {
     id:"flight", hd:true, place:missed ? "LEVEL 4 · FLUG AB DOHA" : "LEVEL 4 · FLUG NACH BANGKOK", paintHD:paintCabin,
-    intro:{kicker:missed ? "Level 4 · Umweg über Doha · 19 h" : "Level 4 · Samstag, 09:40 · 11.000 m", title:missed ? "Die lange Reise" : "Über den Wolken",
+    intro:{kicker:missed ? "Level 4 · Umweg über Doha · 19 h" : "Level 4 · Samstag, 21:40 · 11.000 m", title:missed ? "Die lange Reise" : "Über den Wolken",
       body:(missed ? "Nach einer Nacht auf Flughafenbänken in Doha sitzt ihr endlich im Flieger. " : "Angeschnallt, Tomatensaft bestellt. ") + `Zeit, die Rede für ${groomName()} zu dichten. Aber der Pilot hat das Curry nicht vertragen und kommt nicht mehr aus dem WC …`},
     spawn:[80, 224, 1, [0, 1]], hidden:[G.groom, ...away], bounds:[69, 80, 91, 236], exit:null, exitLabel:"",
     spots:[[74, 118, "talk", -1], [86, 156, "drink", 1], [74, 196, "phone", -1], [86, 100, "drink", 1], [80, 176, "idle", 1]],
     goalText:() => s.tasks[0].done ? "Ziel: Ins Cockpit! (vorne)" : `Ziel: Rede für ${groomName()} dichten`,
     tasks:[
       personTask({id:"rede", label:`Rede für ${groomName()} dichten`, verb:"Dichten", required:true, pos:[gx + 16, gy + 2], stand:[gx + 18, gy + 3], anim:"write",
-        mg:{type:"arcade", kind:"rhyme", title:"Die Bräutigam-Rede", hint:"Vervollständige den Reim. Das Wort muss sich reimen UND Sinn ergeben. 6 von 8 Versen müssen sitzen, dann hast du die Rede fürs Finale.", attr:"kopf"},
+        mg:{type:"arcade", kind:"rhyme", title:"Die Bräutigam-Rede", hint:"Vervollständige den Reim. Das Wort muss sich reimen UND Sinn ergeben. 6 von 8 Versen müssen sitzen, dann hast du die Rede fürs Finale.", attr:"charme", tag:"rede"},
         onResult:r => { if(r.ok){ G.flags.speech = true; apply({mood:6}, "Die Rede für den Bräutigam steht. Gänsehaut.", true); } else apply({mood:-2}, "Die Rede klingt eher wie eine Steuererklärung.", false); note("player", "Was ist das für ein Wackeln?", 2); shake = T + 2; }}),
       personTask({id:"sturm", label:"Flieger übernehmen", verb:"Cockpit", required:true, cond:() => s.tasks[0].done, pos:[80, 80], stand:[80, 84],
         mg:{type:"arcade", kind:"storm", title:"Der Pilot ist auf dem Klo!", hint:"Tipp aufs Bild oder A, um den Flieger hochzuziehen. Durch die Lücken in den Gewitterwolken, nicht zu hoch, nicht zu tief. Werkzeugkisten flicken den Rumpf.", attr:"chill", tag:"technik"},
@@ -3895,7 +3897,7 @@ SCENES.flight = () => {
         mg:{type:"arcade", kind:"maze", title:"Tomaten-Labyrinth", hint:"Kipp den Klapptisch mit dem Joystick (oder Finger ziehen) und roll die Tomate ins Glas. Löcher meiden. Bei Turbulenzen sofort gegenhalten!", attr:"chill"},
         win:{mood:7, money:20}, winText:"Tomaten-Labyrinth geschafft. Reihe 33 applaudiert, 20 € Wetteinsatz.",
         lose:{mood:-2, money:-15}, loseText:"Die Tomate landete auf einem weißen Hemd: 15 € Reinigung."}),
-      personTask({id:"schlaf", label:"Schlafmaske auf", verb:"Schlafen", instant:true, cond:() => G.kater > 0, pos:[FSEAT[3] - 15, FROWS[3] - 2], onResult:() => { apply({kater:-1, mood:-3}, "Brav geschlafen, Kater auskuriert. Die anderen nennen dich Opa.", true); note("player", "Zzz …", 1.6); }}),
+      personTask({id:"schlaf", always:true, free:true, label:"Schlafmaske auf", verb:"Schlafen", instant:true, cond:() => G.kater > 0, pos:[FSEAT[3] - 15, FROWS[3] - 2], onResult:() => { apply({kater:-1, mood:-3}, "Brav geschlafen, Kater auskuriert. Die anderen nennen dich Opa.", true); note("player", "Zzz …", 1.6); }}),
     ],
     update(dt){ crewY += crewD * 7 * dt; if(crewY > 128) crewD = -1; if(crewY < 78) crewD = 1; },
     fx(){
@@ -3993,14 +3995,14 @@ ARC.four = (p, e, f) => {
 
 /* ---------------- Tray-table maze: roll the tomato ---------------- */
 ARC.maze = (p, e, f) => {
-  const X0 = 12, X1 = 148, Y0 = 50, CH = 33, TIME = 62 + f * 20, RB = 4, RH = 6.3, walls = [], holes = []; for(let r = 0; r < 4; r++){ const y = Y0 + (r + 1) * CH; walls.push(r % 2 ? [48, y - 1.6, X1, y + 1.6] : [X0, y - 1.6, 112, y + 1.6]); } for(let r = 0; r < 5; r++){ const xs = r === 4 ? [54, 82, 106] : [58, 82, 106]; let up = Math.random() < .5; xs.forEach((x, i) => { if(f > .6 && i === 1 && r % 2) return; holes.push([x + rand(-5, 5), Y0 + r * CH + (up ? 9.6 : CH - 9.6)]); up = Math.random() < .75 ? !up : up; }); }
-  const cps = [[22, Y0 + 16], [130, Y0 + CH * 1.0 + 16], [30, Y0 + CH * 2 + 16], [130, Y0 + CH * 3 + 16], [30, Y0 + CH * 4 + 16]], goal = [136, Y0 + CH * 4 + 16]; let b = {x:22, y:Y0 + 16, vx:0, vy:0}, tx = 0, ty = 0, cp = 0, lives = f > .55 ? 4 : 3, start = 0, fall = 0, drag = null, tb = null, nt = 0, roll = 0, sh = 0;
+  const X0 = 12, X1 = 148, Y0 = 50, CH = 33, TIME = 62 + f * 20, RB = 4, RH = 6.3, walls = [], holes = []; for(let r = 0; r < 4; r++){ const y = Y0 + (r + 1) * CH; walls.push(r % 2 ? [48, y - 1.6, X1, y + 1.6] : [X0, y - 1.6, 112, y + 1.6]); } for(let r = 0; r < 5; r++){ const xs = r === 4 ? [54, 82, 106] : [58, 82, 106]; let up = Math.random() < .5; xs.forEach((x, i) => { if(i === 1 && (r < 2 || r === 3 || f > .6 && r % 2)) return; holes.push([x + rand(-5, 5), Y0 + r * CH + (up ? 9.6 : CH - 9.6)]); up = Math.random() < .75 ? !up : up; }); }
+  const cps = [[22, Y0 + 16], [130, Y0 + CH * 1.0 + 16], [30, Y0 + CH * 2 + 16], [130, Y0 + CH * 3 + 16], [30, Y0 + CH * 4 + 16]], goal = [136, Y0 + CH * 4 + 16]; let b = {x:22, y:Y0 + 16, vx:0, vy:0}, tx = 0, ty = 0, cp = 0, lives = f > .55 ? 5 : 4, start = 0, fall = 0, drag = null, tb = null, nt = 0, roll = 0, sh = 0;
   return {
     hd:true, label:"–", get st(){ return {b, holes, walls, cps, goal, cp, tb, X0, X1, Y0, CH}; }, goal:() => `Tomaten ${lives} · ${start ? Math.max(0, Math.ceil(TIME - (T - start))) : Math.round(TIME)} s`, onA(){}, onDown(x, y){ drag = [x, y]; }, onMove(x, y){ if(drag && cvHeld){ this.dx = clamp((x - drag[0]) / 26, -1, 1); this.dy = clamp((y - drag[1]) / 26, -1, 1); } }, onUp(){ drag = null; this.dx = this.dy = 0; },
     update(dt){
       if(this.over) return; if(!start){ start = T; nt = T + 7; } let [jx, jy] = inputVec(); if(!jx && !jy && drag){ jx = this.dx || 0; jy = this.dy || 0; } tx += (jx - tx) * Math.min(1, dt * 9); ty += (jy - ty) * Math.min(1, dt * 9); if(T > nt){ const a = Math.random() * TAU; tb = {at:T + .9, end:T + 1.75, x:Math.cos(a), y:Math.sin(a)}; nt = T + rand(7, 10); } const tur = tb && T > tb.at && T < tb.end; sh = tur ? 1 : Math.max(0, sh - dt * 3); if(fall){ if(T - fall > .7){ fall = 0; b = {x:cps[cp][0], y:cps[cp][1], vx:0, vy:0}; } return; }
       for(let k = 0; k < 2; k++){ const h = dt / 2, A = 88; b.vx += (tx * A + (tur ? tb.x * 42 : 0)) * h; b.vy += (ty * A + (tur ? tb.y * 42 : 0)) * h; const fr = Math.pow(.38, h); b.vx *= fr; b.vy *= fr; b.x += b.vx * h; b.y += b.vy * h; const YE = Y0 + CH * 5; if(b.x < X0 + RB){ b.x = X0 + RB; b.vx *= -.35; } if(b.x > X1 - RB){ b.x = X1 - RB; b.vx *= -.35; } if(b.y < Y0 + RB){ b.y = Y0 + RB; b.vy *= -.35; } if(b.y > YE - RB){ b.y = YE - RB; b.vy *= -.35; } walls.forEach(([a, c, d, q]) => { const nx = clamp(b.x, a, d), ny = clamp(b.y, c, q), ex = b.x - nx, ey = b.y - ny, l = Math.hypot(ex, ey); if(l < RB && l > .0001){ const ux = ex / l, uy = ey / l, vn = b.vx * ux + b.vy * uy; b.x = nx + ux * RB; b.y = ny + uy * RB; if(vn < 0){ b.vx -= vn * 1.35 * ux; b.vy -= vn * 1.35 * uy; } } }); }
-      roll += Math.hypot(b.vx, b.vy) * dt * .25; cps.forEach((c, i) => { if(i === cp + 1 && Math.abs(b.y - c[1]) < CH / 2 - 3 && Math.abs(b.x - c[0]) < 20){ cp = i; note({x:clamp(b.x, 40, 120), y:b.y - 4}, "Gesichert!", .7, {color:"#1f9d55"}); } }); for(const [hx, hy] of holes) if(Math.hypot(b.x - hx, b.y - hy) < RH - .4){ lives--; fall = T; b.x = hx; b.y = hy; note({x:clamp(hx, 40, 120), y:hy - 6}, "PLOPP!", .7, {color:"#d64545"}); if(lives <= 0) arcEnd(false, cp / 5, "TOMATENMATSCH"); break; } if(Math.hypot(b.x - goal[0], b.y - goal[1]) < 8) arcEnd(true, lives / 4, "IM GLAS!"); else if(T - start > TIME) arcEnd(false, cp / 5, "ZEIT ABGELAUFEN");
+      roll += Math.hypot(b.vx, b.vy) * dt * .25; cps.forEach((c, i) => { if(i === cp + 1 && Math.abs(b.y - c[1]) < CH / 2 - 3 && Math.abs(b.x - c[0]) < 20){ cp = i; note({x:clamp(b.x, 40, 120), y:b.y - 4}, "Gesichert!", .7, {color:"#1f9d55"}); } }); for(const [hx, hy] of holes) if(Math.hypot(b.x - hx, b.y - hy) < RH - .4){ lives--; fall = T; b.x = hx; b.y = hy; note({x:clamp(hx, 40, 120), y:hy - 6}, "PLOPP!", .7, {color:"#d64545"}); if(lives <= 0) arcEnd(false, cp / 5, "TOMATENMATSCH"); break; } if(Math.hypot(b.x - goal[0], b.y - goal[1]) < 8) arcEnd(true, lives / 5, "IM GLAS!"); else if(T - start > TIME) arcEnd(false, cp / 5, "ZEIT ABGELAUFEN");
     },
     render(){
       const g = ctx, bgG = g.createLinearGradient(0, 0, 0, H); bgG.addColorStop(0, "#241f48"); bgG.addColorStop(1, "#3c366e"); g.fillStyle = bgG; g.fillRect(0, 0, W, H); box(g, 14, -14, 132, 46, 12, "#1f6f7a", INK, 1.4); g.save(); g.translate(80 + Math.sin(T * 61) * sh * 1.8, 132 + Math.cos(T * 53) * sh * 1.8); g.transform(1 - Math.abs(tx) * .03, ty * tx * .01 + tx * .028, tx * .02, 1 - Math.abs(ty) * .03, 0, 0); g.translate(-80, -132); const YE = Y0 + CH * 5; box(g, 6 - tx * 3, 46 - ty * 3, 148, YE - 42, 9, "rgba(8,4,30,.5)"); const t2 = g.createLinearGradient(0, 40, 0, YE); t2.addColorStop(0, "#ece8f8"); t2.addColorStop(1, "#c6c0e0"); box(g, 6, 44, 148, YE - 38, 9, t2, INK, 1.6); box(g, X0 - 1.5, Y0 - 1.5, X1 - X0 + 3, CH * 5 + 3, 4, "#bfe6e4", INK, 1); for(let r = 0; r < 5; r++){ g.fillStyle = r % 2 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.1)"; g.fillRect(X0, Y0 + r * CH, X1 - X0, CH); }
@@ -4051,7 +4053,7 @@ SCENES.bkk = () => {
   const belt = [66, 92], sim = [134, 150], food = [24, 184], tuk = [108, 190]; let bagsDone = false, dealDone = false; const cars = Array.from({length:2}, (_, i) => ({k:["car", "taxi"][i], x:i * 90 - 40, l:i % 2, c:["#5fae72", "#2a9d8f", "#c8323c", "#fff", "#e0a02e"][i], v:[27, 22, 34, 29, 18][i]}));
   const s = {
     id:"bkk", hd:true, place:"LEVEL 5 · BANGKOK SUVARNABHUMI", paintHD:paintBKK,
-    intro:{kicker:`Level 5 · Sonntag, 14:20 · 34 °C`, title:"Sawasdee, Bangkok!",
+    intro:{kicker:`Level 5 · Sonntag, ${G.flags.missedFlight ? "17:50 · 31" : "11:20 · 34"} °C`, title:"Sawasdee, Bangkok!",
       body:"Die Hitze schlägt euch ins Gesicht. Erst die Rucksäcke vom Band fischen, in einem steckt dein Pass. Dann mit dem Tuk-Tuk in die Stadt. Somchai hat Rücken, also fährst du."},
     spawn:[40, 104, 1, [-1, 0]], bounds:[10, 96, 150, 190], exit:null, exitLabel:"",
     spots:[[98, 128, "phone", 1], [60, 136, "talk", 1], [44, 160, "drink", 1], [82, 156, "cheer", -1], [74, 180, "talk", -1], [118, 172, "phone", -1], [34, 122, "smokeSolo", 1]],
@@ -4062,16 +4064,16 @@ SCENES.bkk = () => {
         onResult:r => { bagsDone = true; if(r.ok) apply({mood:4}, "Alle Rucksäcke da, Pass auch.", true); else { G.flags.passLost = true; apply({mood:-10}, "Dein Rucksack fährt weiter und ist weg, mitsamt Pass!", false); note("player", "MEIN PASS!", 1.8); } }}),
       personTask({id:"taxi", label:"Tuk-Tuk-Preis verhandeln", verb:"Feilschen", pos:[tuk[0] + 32, tuk[1] - 8], stand:[tuk[0] + 34, tuk[1] - 4], anim:"talk",
         mg:{type:"arcade", kind:"deal", title:"Feilschen mit Somchai", hint:"Stell dein Angebot ein und tipp auf Bieten. Sein Gesicht verrät, wie nah du dran bist. Weggehen ist ein Bluff.", attr:"charme", tag:"verhandeln"},
-        onResult:r => { dealDone = true; if(!r.deal) r.deal = r.ok ? 480 : 1170; const eur = Math.round(r.deal / 38); if(r.ok) apply({money:-eur, mood:r.deal < 420 ? 9 : 5}, `Tuk-Tuk für ${r.deal} ฿ verhandelt (${eur} €). Somchai nennt dich jetzt „Bruder“.`, true); else apply({money:-(eur + 45), mood:-8}, `Abgezockt: ${r.deal} ฿ plus „kurzer Stopp“ im Edelsteinladen. Insgesamt ${eur + 45} €.`, false); }}),
+        onResult:r => { dealDone = true; if(!r.deal) r.deal = r.ok ? 480 : 1170; const eur = Math.round(r.deal / 38); if(r.ok) apply({money:-eur, mood:r.deal < 420 ? 9 : 5}, `Tuk-Tuk für ${r.deal} ฿ verhandelt (${eur} €). Somchai nennt dich jetzt „Bruder“.`, true); else apply({money:-(eur + 20), mood:-8}, `Abgezockt: ${r.deal} ฿ plus „kurzer Stopp“ im Edelsteinladen. Insgesamt ${eur + 20} €.`, false); }}),
       personTask({id:"fahrt", label:"Tuk-Tuk in die Stadt fahren", verb:"Fahren", required:true, cond:() => bagsDone, pos:[tuk[0] - 10, tuk[1] - 4], stand:[tuk[0] - 14, tuk[1] - 3],
         mg:{type:"arcade", kind:"tuktuk", title:"Tuk-Tuk Bangkok", hint:"Lenk mit Joystick oder Finger. Linksverkehr: Rechts kommt alles entgegen! A hupt den Weg frei.", attr:"chill"},
-        onResult:r => { const tip = Math.min(60, Math.round(r.tip || 0)); if(!dealDone) apply({money:-24}, "Tuk-Tuk zum Festpreis: 24 €.", true); if(r.ok) apply({mood:9, money:tip}, `Tuk-Tuk heil durch Bangkok gefahren${tip ? `, ${tip} € Trinkgeld für die Beinahe-Unfälle` : ""}.`, true); else apply({mood:-6, money:-60}, "Tuk-Tuk geschrottet. Somchai weint, ihr zahlt 60 €.", false); setTimeout(() => leaveScene(), 1100); }}),
+        onResult:r => { const tip = Math.min(40, Math.round(r.tip || 0)); if(!dealDone) apply({money:-24}, "Tuk-Tuk zum Festpreis: 24 €.", true); if(r.ok) apply({mood:9, money:tip}, `Tuk-Tuk heil durch Bangkok gefahren${tip ? `, ${tip} € Trinkgeld für die Beinahe-Unfälle` : ""}.`, true); else apply({mood:-6, money:-40}, "Tuk-Tuk geschrottet. Somchai weint, ihr zahlt 40 €.", false); setTimeout(() => leaveScene(), 1100); }}),
       personTask({id:"sim", label:"WLAN-Code knacken", verb:"Knacken", pos:[sim[0] - 8, sim[1] + 6], stand:[sim[0] - 12, sim[1] + 9], anim:"phone",
         mg:{type:"arcade", kind:"code", title:"Der Früchte-Code", hint:"Das WLAN-Passwort sind vier verschiedene Früchte. Grün = richtige Frucht am richtigen Platz, Gelb = richtige Frucht am falschen Platz.", attr:"kopf", tag:"technik"},
         win:{mood:5, flag:{sim:true}}, winText:"WLAN-Code geknackt, Gratis-SIM kassiert. Ihr könnt jetzt Standorte teilen.", winSay:"Wir haben Netz!",
         lose:{money:-10, mood:-2}, loseText:"Code nicht geknackt. SIM gekauft, Netz geht trotzdem nicht. 10 € weg."}),
       personTask({id:"mango", label:"Mango Sticky Rice holen", verb:"Rüber", pos:food, stand:[food[0] + 4, food[1] + 2],
-        mg:{type:"arcade", kind:"cross", title:"Über die Sukhumvit", hint:"Tippen = vorwärts, wischen = Richtung. Hin zur Mango UND wieder zurück, ohne überfahren zu werden!", attr:"chill"},
+        mg:{type:"arcade", kind:"cross", title:"Über die Sukhumvit", hint:"Tippen = vorwärts, wischen = Richtung. Hin zur Mango UND wieder zurück, ohne überfahren zu werden!", attr:"chill", tag:"reflex"},
         win:{mood:9, kater:-1}, winText:"Mango Sticky Rice für alle. Schmeckt nach Überleben.",
         lose:{mood:-3, money:-15}, loseText:"Die Mango klebt jetzt auf der Sukhumvit. 15 € weg.", loseSay:"Meine Mango …"}),
     ],
@@ -4141,7 +4143,7 @@ ARC.code = (p, e, f) => {
 
 /* ---------------- POV: haggling, read his face ---------------- */
 ARC.deal = (p, e, f) => {
-  const START = 900, MIN = Math.round((lerp(455, 315, f) + rand(-25, 25)) / 10) * 10; let ask = START, pat = 4, off = 400, last = 0, mood = "smile", said = "900 Baht! Special price for you!", face = 0, busy = 0, dragS = false, bluff = false, walk = 0, kt = 0; const LO = 100, X0 = 18, XW = 124, fmt = v => Math.round(v / 10) * 10;
+  const START = 900, MIN = Math.round((lerp(420, 320, f) + rand(-25, 25)) / 10) * 10; let ask = START, pat = 4, off = 400, last = 0, mood = "smile", said = "900 Baht! Special price for you!", face = 0, busy = 0, dragS = false, bluff = false, walk = 0, kt = 0; const LO = 100, X0 = 18, XW = 124, fmt = v => Math.round(v / 10) * 10;
   const fin = (v, ok, t) => { busy = 1e9; const me = arc; setTimeout(() => arc === me && !me.over && arcEnd(ok, clamp((START - v) / (START - MIN), 0, 1), t || `${v} BAHT!`, {deal:v}), 950); }, lose = () => { mood = "effort"; said = "Genug! Fester Preis: 1170!"; fin(1170, false, "ABGEZOCKT!"); };
   return {
     hd:true, label:"Bieten", get st(){ return {ask, off, pat, MIN, last, busy:T < busy, bluff}; }, goal:() => `Er will ${ask} ฿ · Geduld ${pat}`, setOff(v){ off = fmt(clamp(v, LO, START)); }, onA(){ this.bid(); },
@@ -4165,13 +4167,13 @@ ARC.deal = (p, e, f) => {
 
 /* ---------------- Crossing the Sukhumvit, there and back ---------------- */
 ARC.cross = (p, e, f) => {
-  const ROW = 22, Y = r => 224 - r * ROW, L = 8, TIME = 70 + f * 14, lanes = [null, {d:1, v:30, k:["car", "taxi", "tuk"], gap:62}, {d:1, v:44, k:["moped"], gap:52}, {d:1, v:24, k:["bus", "tuk"], gap:88}, null, {d:-1, v:36, k:["taxi", "car"], gap:64}, {d:-1, v:16, k:["elefant", "tuk"], gap:74}, {d:-1, v:52, k:["moped", "car"], gap:72}, null]; lanes.forEach(l => { if(!l) return; l.v *= .98 - f * .22; l.o = []; const n = Math.ceil((W + 90) / l.gap); l.span = n * l.gap; for(let i = 0; i < n; i++) l.o.push({x:i * l.gap + rand(-7, 7), k:pick(l.k), c:pick(["#5fae72", "#2a9d8f", "#c8323c", "#e0a02e", "#7a6ad8", "#fff"])}); }); const HWS = {car:16, taxi:16, tuk:12, bus:32, moped:8, elefant:15};
-  let row = 0, x = 80, tx = 80, py = Y(0), back = false, lives = 3, inv = 0, start = 0, hop = -9, down = null, kt = 0, ljs = 0, splat = 0, face = 1; const move = (dx, dr) => { if(T < splat || T < hop + .1) return; const nr = clamp(row + dr, 0, L); if(dr && nr === row) return; row = nr; tx = clamp(tx + dx * 20, 12, W - 12); if(dx) face = dx; hop = T; if(row === L && !back){ back = true; note({x:80, y:74}, "MANGO! Und jetzt zurück!", 1.5); burst(x, Y(L) - 10, ["#ffb92e", "#fff", "#5fe39b"], 18, 40, 30); } }, fwd = () => move(0, back ? -1 : 1);
+  const ROW = 22, Y = r => 224 - r * ROW, L = 8, TIME = 80 + f * 10, lanes = [null, {d:1, v:30, k:["car", "taxi", "tuk"], gap:62}, {d:1, v:44, k:["moped"], gap:52}, {d:1, v:24, k:["bus", "tuk"], gap:88}, null, {d:-1, v:36, k:["taxi", "car"], gap:64}, {d:-1, v:16, k:["elefant", "tuk"], gap:74}, {d:-1, v:52, k:["moped", "car"], gap:72}, null]; lanes.forEach(l => { if(!l) return; l.v *= .98 - f * .22; l.o = []; const n = Math.ceil((W + 90) / l.gap); l.span = n * l.gap; for(let i = 0; i < n; i++) l.o.push({x:i * l.gap + rand(-7, 7), k:pick(l.k), c:pick(["#5fae72", "#2a9d8f", "#c8323c", "#e0a02e", "#7a6ad8", "#fff"])}); }); const HWS = {car:16, taxi:16, tuk:12, bus:32, moped:8, elefant:15};
+  let row = 0, x = 80, tx = 80, py = Y(0), back = false, lives = 4, inv = 0, start = 0, hop = -9, down = null, kt = 0, ljs = 0, splat = 0, face = 1; const move = (dx, dr) => { if(T < splat || T < hop + .1) return; const nr = clamp(row + dr, 0, L); if(dr && nr === row) return; row = nr; tx = clamp(tx + dx * 20, 12, W - 12); if(dx) face = dx; hop = T; if(row === L && !back){ back = true; note({x:80, y:74}, "MANGO! Und jetzt zurück!", 1.5); burst(x, Y(L) - 10, ["#ffb92e", "#fff", "#5fe39b"], 18, 40, 30); } }, fwd = () => move(0, back ? -1 : 1);
   return {
     hd:true, label:"Vorwärts", get st(){ return {row, x, tx, back, lanes, lives, L, HWS, ready:T > hop + .16 && T > splat}; }, move, goal:() => `${back ? "Zurück mit der Mango!" : "Rüber zur Mango-Frau"} · Leben ${lives} · ${start ? Math.max(0, Math.ceil(TIME - (T - start))) : Math.round(TIME)} s`, onA(){ fwd(); }, onDown(a, b){ down = [a, b, 0]; }, onMove(a, b){ if(!down || !cvHeld || down[2]) return; const dx = a - down[0], dy = b - down[1]; if(Math.hypot(dx, dy) > 12){ down[2] = 1; if(Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0); else move(0, dy < 0 ? 1 : -1); } }, onUp(){ if(down && !down[2]) fwd(); down = null; },
     update(dt){
       if(this.over) return; if(!start) start = T; const [jx, jy] = inputVec(), js = Math.abs(jx) > .5 && Math.abs(jx) > Math.abs(jy) ? (jx > 0 ? 1 : 2) : Math.abs(jy) > .5 ? (jy < 0 ? 3 : 4) : 0; if(js && (js !== ljs || T > kt)){ kt = T + .24; if(js < 3) move(js === 1 ? 1 : -1, 0); else move(0, js === 3 ? 1 : -1); } ljs = js; x += (tx - x) * Math.min(1, dt * 16); py += (Y(row) - py) * Math.min(1, dt * 16);
-      lanes.forEach(l => { if(l) l.o.forEach(o => { o.x += l.d * l.v * dt; if(o.x > l.span - 45) o.x -= l.span; if(o.x < -45) o.x += l.span; }); }); const l = lanes[row]; if(l && T > inv && T > splat) for(const o of l.o) if(Math.abs(o.x - x) < HWS[o.k] + 1 && T > hop + .07){ lives--; splat = T + .8; inv = T + 1.7; burst(x, Y(row) - 8, ["#fff", "#ffcf4d", "#ff7a2b"], 22, 60, 60); note({x:clamp(x, 40, 120), y:Y(row) - 8}, o.k === "elefant" ? "TÖRÖÖÖ!" : pick(["HUP HUUUP!", "RUMMS!", "Mai pen rai!"]), .9); if(lives <= 0){ arcEnd(false, back ? .6 : row / L / 2, "PLATT!"); return; } const me = arc; setTimeout(() => { if(arc === me && !me.over){ row = back ? L : 0; py = Y(row); x = tx = 80; } }, 700); break; } if(back && row === 0) arcEnd(true, lives / 3, "LECKER!"); else if(T - start > TIME) arcEnd(false, .4, "MANGO MATSCHIG");
+      lanes.forEach(l => { if(l) l.o.forEach(o => { o.x += l.d * l.v * dt; if(o.x > l.span - 45) o.x -= l.span; if(o.x < -45) o.x += l.span; }); }); const l = lanes[row]; if(l && T > inv && T > splat) for(const o of l.o) if(Math.abs(o.x - x) < HWS[o.k] + 1 && T > hop + .07){ lives--; splat = T + .8; inv = T + 1.7; burst(x, Y(row) - 8, ["#fff", "#ffcf4d", "#ff7a2b"], 22, 60, 60); note({x:clamp(x, 40, 120), y:Y(row) - 8}, o.k === "elefant" ? "TÖRÖÖÖ!" : pick(["HUP HUUUP!", "RUMMS!", "Mai pen rai!"]), .9); if(lives <= 0){ arcEnd(false, back ? .6 : row / L / 2, "PLATT!"); return; } const me = arc; setTimeout(() => { if(arc === me && !me.over){ row = back ? L : 0; py = Y(row); x = tx = 80; } }, 700); break; } if(back && row === 0) arcEnd(true, lives / 4, "LECKER!"); else if(T - start > TIME) arcEnd(false, .4, "MANGO MATSCHIG");
     },
     render(){
       const g = ctx; g.fillStyle = "#4a4a58"; g.fillRect(0, 0, W, H); [[8, "#e8c890"], [4, "#6fae5a"], [0, "#e2c088"]].forEach(([r, c]) => { g.fillStyle = c; g.fillRect(0, Y(r) - 14, W, ROW); for(let i = 0; i < 20; i++){ g.fillStyle = i % 2 ? "#fff" : "#e0403a"; g.fillRect(i * 8, Y(r) + (r === 8 ? 5 : -15.6), 8, 2.6); } }); g.fillStyle = "#c98a8a"; g.fillRect(0, 0, W, Y(8) - 14); for(let i = 0; i < 6; i++){ box(g, i * 28 - 4, 14, 26, 20, 1, ["#7a6ad8", "#e0708a", "#2f9fc4", "#5fae72", "#ff8a2b", "#c8323c"][i], INK, .8); [0, 1].forEach(k => box(g, i * 28 + k * 11, 19, 8, 8, 1, "#fff0c8", INK, .5)); } [1, 2, 5, 6].forEach(r => { g.fillStyle = "rgba(255,240,190,.75)"; for(let i = 0; i < 9; i++) g.fillRect(i * 20 + 3, Y(r) - 15, 10, 1.2); }); for(let i = 0; i < 4; i++) palmHD(g, 14 + i * 44, Y(4) + 4, .42);
@@ -4244,7 +4246,7 @@ SCENES.khaosan = () => {
         mg:{type:"arcade", kind:"zeugen", title:"Wer lügt?", hint:`Drei Zeugen, genau einer lügt. Finde heraus, wo ${groomName()} war, und tipp auf den Ort. Zwei von drei Runden reichen.`, attr:"kopf"},
         onResult:r => { asked = true; if(r.ok) apply({mood:6}, "Lügner entlarvt: Er ist in der Menge Richtung Pier.", true); else apply({money:-40, mood:-3}, "Den Falschen geglaubt. Ein Tuk-Tuk-Fahrer verkauft euch den Tipp für 40 €.", false); }}),
       personTask({id:"menge", label:`${groomName()} in der Menge finden`, verb:"Suchen", required:true, cond:() => asked, pos:gate, stand:[gate[0], gate[1] + 4],
-        mg:{type:"arcade", kind:"menge", title:"Schleier in Sicht!", hint:`Zieh das Bild zur Seite und tipp auf ${groomName()}. Vorsicht: Hier feiert auch ein Junggesellinnenabschied mit Schleiern!`, attr:"chill"},
+        mg:{type:"arcade", kind:"menge", title:"Schleier in Sicht!", hint:`Zieh das Bild zur Seite und tipp auf ${groomName()}. Vorsicht: Hier feiert auch ein Junggesellinnenabschied mit Schleiern!`, attr:"charme"},
         onResult:r => { if(r.ok) apply({mood:9}, `${groomName()} dreimal entdeckt. Er springt lachend in ein Longtail-Boot!`, true); else apply({mood:-6, money:-30}, `${groomName()} in der Menge verloren. 30 € Finderlohn, dann der Tipp: Er sitzt im Boot!`, false); setTimeout(() => leaveScene(), 1100); }}),
       personTask({id:"buehne", label:"Auf die Straßenbühne", verb:"Auftreten", pos:[st[0] - 8, st[1] + 12], stand:[st[0] - 10, st[1] + 14], anim:"cheer",
         mg:{type:"arcade", kind:"buehne", title:"Straßenbühne", hint:"Tipp auf die Spur, wenn die Note den Ring trifft. Lange Serien bringen mehr Trinkgeld.", attr:"charme"},
@@ -4292,7 +4294,7 @@ ARC.zeugen = (p, e, f) => {
 
 /* ---------------- Find the groom in the crowd ---------------- */
 ARC.menge = (p, e, f) => {
-  const WW = 330, TIME = 48 + f * 22, NEED = 3, SK = 4; let found = 0, start = 0, cam = 85, ppl = [], gm = null, drag = null, pen = 0, till = 0, marks = []; const spr = new Map(), groom = BYID[G.groom], tops = ["#5a6a8a", "#8a5a72", "#4f7a6a", "#8a7448", "#6a5a8a", "#74606a"], hairs = ["#2a1d18", "#7a5a3a", "#d8c060", "#1a1210", "#a5532a"], skins = ["#f1c6a5", "#d9a17a", "#a56b45", "#eebd98"];
+  const WW = 330, TIME = 56 + f * 16, NEED = 3, SK = 4; let found = 0, start = 0, cam = 85, ppl = [], gm = null, drag = null, pen = 0, till = 0, marks = []; const spr = new Map(), groom = BYID[G.groom], tops = ["#5a6a8a", "#8a5a72", "#4f7a6a", "#8a7448", "#6a5a8a", "#74606a"], hairs = ["#2a1d18", "#7a5a3a", "#d8c060", "#1a1210", "#a5532a"], skins = ["#f1c6a5", "#d9a17a", "#a56b45", "#eebd98"];
   const sprite = (key, c, o) => { if(!spr.has(key)){ const cn = document.createElement("canvas"); cn.width = 34 * SK; cn.height = 46 * SK; const g = cn.getContext("2d"); g.setTransform(SK, 0, 0, SK, 17 * SK, 43 * SK); g.lineJoin = "round"; box(g, -5.4, -19, 10.8, 19, 4, c.top, INK, .7); hdOutfit(g, c, -18.6, 1); if(o.veil){ poly(g, [[-5, -18], [-2.6, -19], [5.2, -10], [4.6, -7.8]], "#fff", INK, .4); } g.save(); g.translate(0, -25); g.scale(.82, .82); hdHead(g, c, {veil:o.veil, mood:o.mood, look:o.look}); g.restore(); spr.set(key, cn); } return spr.get(key); };
   const build = () => { ppl = []; const rows = 4, gapX = 28 - found * 2; for(let r = 0; r < rows; r++) for(let x = 12 + r % 2 * 12; x < WW - 8; x += gapX){ const k = Math.random() * 40 | 0, c = {hair:hairs[k % 5], style:["short", "neat", "messy", "short"][k % 4], long:k % 3 === 0, beard:k % 3 && k % 7 === 1 ? "full" : "none", glasses:k % 11 === 4, top:tops[k % 6], skin:skins[k % 4]}; ppl.push({x:x + rand(-3, 3), y:112 + r * (rows > 4 ? 27 : 33), key:"n" + k, c, o:{look:(k % 3 - 1) * .6, mood:k % 2 ? "smile" : "open"}, ph:Math.random() * 6}); }
     const free = () => ppl[Math.random() * ppl.length | 0]; for(let i = 0; i < 2 + found * 2; i++){ const q = free(), k = i % 3; q.key = "v" + k; q.c = {hair:["#d8c060", "#a5532a", "#1a1210"][k], long:true, style:"short", beard:"none", top:["#ff8ac0", "#ffb0d4", "#e0609a"][k], skin:skins[k]}; q.o = {veil:true, look:0, mood:"open"}; } let q, n = 0; do { q = free(); n++; } while(q.o.veil || n < 60 && (Math.abs(q.x - cam - 80) < 70 || q.x < 24 || q.x > WW - 24)); q.key = "groom"; q.c = groom; q.o = {veil:true, look:.4, mood:"open"}; gm = q; };
@@ -4315,7 +4317,7 @@ ARC.buehne = (p, e, f) => {
   const hit = l => { if(!start) return; const t = T - start; flash[l] = T; const n = nt.filter(n => !n.d && n.l === l && Math.abs(n.t - t) < WIN * 1.5).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if(!n){ combo = 0; mood -= .03; word = "Daneben"; wt = T; return; } n.d = 1; const q = Math.abs(n.t - t) < WIN * .6; hits++; combo++; best = Math.max(best, combo); mood = clamp(mood + (q ? .035 : .02), 0, 1); word = q ? "PERFEKT" : "GUT"; wt = T; burst(LX[l], LY, [COL[l], "#fff"], 6, 34, 40); };
   return {
     hd:true, label:"nächste Note", get st(){ return {nt, t:start ? T - start : -9}; }, hit, goal:() => `Serie ${combo} · Treffer ${hits}/${N}`, onA(){ const t = T - start, n = nt.filter(n => !n.d).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if(n) hit(n.l); }, onDown(x){ hit(x < 62 ? 0 : x < 98 ? 1 : 2); },
-    update(){ if(this.over) return; if(!start) start = T; const t = T - start; nt.forEach(n => { if(!n.d && t > n.t + WIN * 1.5){ n.d = 2; miss++; combo = 0; mood = clamp(mood - .055, 0, 1); word = "Verpasst"; wt = T; } }); if(mood <= 0) return arcEnd(false, hits / N, "BUUUH!"); if(nt.every(n => n.d)) arcEnd(hits >= N * .65, hits / N, hits >= N * .65 ? "ZUGABE!" : "NA JA …", {tip:20 + Math.min(60, Math.round(best * 1.6))}); },
+    update(){ if(this.over) return; if(!start) start = T; const t = T - start; nt.forEach(n => { if(!n.d && t > n.t + WIN * 1.5){ n.d = 2; miss++; combo = 0; mood = clamp(mood - .055, 0, 1); word = "Verpasst"; wt = T; } }); if(mood <= 0) return arcEnd(false, hits / N, "BUUUH!"); if(nt.every(n => n.d)) arcEnd(hits >= N * .65, hits / N, hits >= N * .65 ? "ZUGABE!" : "NA JA …", {tip:20 + Math.min(30, Math.round(best * .8))}); },
     render(){
       const g = ctx, t = start ? T - start : 0, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#1a1236"); gr.addColorStop(1, "#3a2450"); g.fillStyle = gr; g.fillRect(0, 0, W, H); const bt = 1 - (t / BEAT) % 1; glow(g, 80, 46, 60, `rgba(255,150,210,${.14 + bt * .1})`); for(let i = 0; i < 8; i++){ const x = 10 + i * 20, y = 74 + i % 2 * 5 - (mood > .6 ? bt * 4 : 0); ell(g, x, y, 6.5, 7.5, "#120b22"); box(g, x - 9, y + 7, 18, 26, 6, "#120b22"); if(mood > .55 && i % 3 === 1) limb(g, x + 6, y + 10, x + 10, y - 12, "#120b22", 4); }
       poly(g, [[58, 92], [102, 92], [142, H], [18, H]], "#0e0920", INK, 1.2); const X = (l, k) => 80 + (LX[l] - 80) * lerp(.42, 1, k), Yy = k => lerp(92, LY, k); [0, 1, 2].forEach(l => { seg(g, X(l, 0), 92, X(l, 1.38), Yy(1.38), "rgba(255,255,255,.18)", 1); const fl = T - flash[l] < .12; ell(g, LX[l], LY, 15, 9, fl ? COL[l] : "rgba(255,255,255,.08)", COL[l], 2); }); nt.filter(n => !n.d && n.t - t < FALL && n.t - t > -.4).sort((a, b) => b.t - a.t).forEach(n => { const k0 = 1 - (n.t - t) / FALL, k = k0 * k0 * .6 + k0 * .4, s = lerp(.35, 1, k); ell(g, X(n.l, k), Yy(k), 12 * s, 7.4 * s, COL[n.l], "#fff", 1.4 * s); });
@@ -4362,10 +4364,10 @@ SCENES.river = () => {
     goalText:() => "Ziel: Ins Boot, hinterher!",
     tasks:[
       personTask({id:"boot", label:`${groomName()} hinterherjagen`, verb:"Ablegen", required:true, pos:[boat[0] - 4, boat[1] + 12], stand:[boat[0] - 6, boat[1] + 14],
-        mg:{type:"arcade", kind:"boot", title:"Longtail-Jagd", hint:"Lenk mit Joystick oder Finger. A halten gibt Vollgas, aber der Motor darf nicht überhitzen. Über Wellen springst du!", attr:"chill"},
-        onResult:r => { if(r.ok) apply({mood:15}, `${groomName()} mit dem Rettungsring eingefangen. Er wollte nur „kurz die Tempel sehen“.`, true); else apply({mood:-5, money:-60, flag:{wetGroom:true}}, `${groomName()} springt übermütig in den Fluss und schwimmt zu euch. Klitschnass, 60 € für den Bootsmann.`, false); setTimeout(() => leaveScene(), 1100); }}),
+        mg:{type:"arcade", kind:"boot", title:"Longtail-Jagd", hint:"Lenk mit Joystick oder Finger. A halten gibt Vollgas, aber der Motor darf nicht überhitzen. Über Wellen springst du!", attr:"kraft", tag:"technik"},
+        onResult:r => { if(r.ok) apply({mood:15}, `${groomName()} mit dem Rettungsring eingefangen. Er wollte nur „kurz die Tempel sehen“.`, true); else apply({mood:-5, money:-40, flag:{wetGroom:true}}, `${groomName()} springt übermütig in den Fluss und schwimmt zu euch. Klitschnass, 40 € für den Bootsmann.`, false); setTimeout(() => leaveScene(), 1100); }}),
       personTask({id:"angeln", label:"Riesenwels angeln", verb:"Angeln", pos:[34, 172], stand:[34, 174],
-        mg:{type:"arcade", kind:"angeln", title:"Der Riesenwels", hint:"Tipp, wenn der Schwimmer abtaucht. Dann halten zum Kurbeln, und loslassen, bevor die Schnur reißt.", attr:"kraft"},
+        mg:{type:"arcade", kind:"angeln", title:"Der Riesenwels", hint:"Tipp, wenn der Schwimmer abtaucht. Dann halten zum Kurbeln, und loslassen, bevor die Schnur reißt.", attr:"chill"},
         win:{mood:9, money:50}, winText:"Einen Riesenwels gelandet und wieder freigelassen. 50 € Wette gewonnen.", winSay:"Was für ein Brocken!", lose:{mood:-2, money:-10}, loseText:"Der Wels hat gewonnen: 10 € für die Angelschnur."}),
     ],
     props(){ return [{y:boat[1] - 8, draw:() => { const y = boat[1] - 6 + Math.sin(T * 1.8); poly(ctx, [[60, y - 10], [142, y - 10], [152, y - 20], [138, y], [70, y]], "#c8323c", INK, 1.2); ctx.fillStyle = "#ffcf4d"; ctx.fillRect(66, y - 9, 74, 1.6); ell(ctx, 148, y - 17, 2, 3, "#5fe39b", INK, .6); ctx.save(); ctx.beginPath(); ctx.rect(60, y - 60, 90, 50); ctx.clip(); drawCharHD(NPCS.kapitaen, 122, y + 1, {face:-1, frame:1, pose:"wave", look:-.4}); ctx.restore(); }}, ...(has("angeln") ? [{y:162, draw:() => { drawCharHD(NPCS.angler, 20, 163, {face:1, frame:1, pose:"front", look:.4}); limb(ctx, 27, 150, 46, 128, "#8a5530", 1.2); seg(ctx, 46, 128, 50, 142, "#fff", .5); }}] : [])]; },
@@ -4451,7 +4453,7 @@ SCENES.barhopping = () => {
     intro:{kicker:"Level 8 · Montag, 21:30 · Thonglor", title:"Die Bar-Nacht", body:`${groomName()} ist wieder da, also wird gefeiert. Hol die erste Runde. Und da sitzt noch jemand, der nett rüberschaut …`},
     goalText:() => !ordered ? "Ziel: Runde an der Bar holen" : G.flags.flirted ? "Ziel: Weiterziehen (unten)" : `Mit ${nm} reden oder weiterziehen (unten)`,
     tasks:[
-      personTask({id:"runde", label:"Runde bestellen", verb:"Bestellen", required:true, pos:[80, 116], stand:[80, 118], anim:"talk", mg:{type:"arcade", kind:"runde", title:"Eine Runde für alle", hint:"Merk dir, wer was trinkt. Danach gibst du jedem das richtige Getränk.", attr:"kopf"},
+      personTask({id:"runde", label:"Runde bestellen", verb:"Bestellen", required:true, pos:[80, 116], stand:[80, 118], anim:"talk", mg:{type:"arcade", kind:"runde", title:"Eine Runde für alle", hint:"Merk dir, wer was trinkt. Danach gibst du jedem das richtige Getränk.", attr:"trink", tag:"trinken"},
         onResult:r => { ordered = true; if(r.ok) apply({mood:9, money:-18}, "Jeder hat sein richtiges Getränk. Kellner des Jahres.", true); else apply({mood:-2, money:-45, kater:1}, "Alles vertauscht. Du trinkst die Reste, und die zweite Runde zahlst du auch.", false); }}),
       personTask({id:"flirt", always:true, label:`Mit ${nm} reden`, verb:"Ansprechen", pos:[seat[0] + 16, seat[1] + 4], stand:[seat[0] + 20, seat[1] + 5], anim:"talk", mg:{type:"arcade", kind:"flirt", who:nm, title:`${nm} aus ${F0.from}`, hint:"Hör gut zu und antworte auf das, was sie erzählt. Am Ende fragt sie nach!", attr:"charme", tag:"flirt"},
         onResult:r => { G.flags.flirted = nm; if(r.flirt === "ons"){ G.flags.ons = nm; G.flags.onsFrom = F0.from; gone = true; ordered = true; apply({mood:8}, `${nm} und du verlasst die Bar zusammen. Die Jungs pfeifen. Abblende.`, true); setTimeout(() => leaveScene(), 1300); } else if(r.flirt === "number"){ G.flags.number = nm; apply({mood:6}, `Nummer von ${nm} bekommen. Die Jungs wollen alles wissen.`, true); } else apply({mood:-2}, `${nm} war nett, aber kein Interesse. Passiert.`, false); }}),
@@ -4463,12 +4465,12 @@ SCENES.barhopping = () => {
   }; return s;
 };
 SCENES.botschaft = () => ({id:"botschaft", cardOnly:true, card(){ const p = Math.round(choiceChance({attr:"charme", diff:4}) * 100); return {kicker:"Zwischenstopp · Montag, 10:00 · Deutsche Botschaft", title:"Ohne Pass kein Rückflug", body:"Dein Pass ist mit dem Rucksack verschwunden. Nummer 247. Aktuell dran: Nummer 12. Der Notfallpass kostet 80 €.", choices:[
-  {label:"Brav warten", odds:"Laune −6", act:() => { G.flags.hasTempPass = true; apply({money:-80, mood:-6}, "Drei Stunden Wartezimmer, dann der Notfallpass: 80 €.", false); }},
-  {label:"„Es ist ein Notfall-JGA.“", odds:`Charme · ${p}%`, act:() => { G.flags.hasTempPass = true; if(Math.random() < p / 100) apply({money:-80, mood:4}, "Die Dame am Empfang lacht und zieht euch vor. Notfallpass: 80 €.", true); else apply({money:-80, mood:-10}, "Vordrängeln gescheitert, ganz hinten anstellen. Notfallpass: 80 €.", false); }}]}; }});
+  {label:"Brav warten", odds:"Laune −3", act:() => { G.flags.hasTempPass = true; apply({money:-80, mood:-3}, "Drei Stunden Wartezimmer, dann der Notfallpass: 80 €.", false); }},
+  {label:"„Es ist ein Notfall-JGA.“", odds:`Charme · ${p}%`, act:() => { G.flags.hasTempPass = true; if(Math.random() < p / 100) apply({money:-80, mood:2}, "Die Dame am Empfang lacht und zieht euch vor. Notfallpass: 80 €.", true); else apply({money:-80, mood:-5}, "Vordrängeln gescheitert, ganz hinten anstellen. Notfallpass: 80 €.", false); }}]}; }});
 SCENES.morgen = () => { const n = G.flags.ons; return {id:"morgen", cardOnly:true, card:() => ({kicker:"Der Morgen danach · Dienstag, 09:10", title:"Kaffeeduft", body:`Sonne im Gesicht, fremde Decke. ${n} steht in der Küche und hält zwei Tassen hoch. Dein Handy zeigt 23 Nachrichten aus der Gruppe.`, choices:[
-  {label:"Zusammen frühstücken", odds:"Laune +7 · Tuk-Tuk 10 €", act:() => apply({mood:7, money:-10}, `Frühstück mit ${n}. Ihr tauscht Instagram, ohne Drama.`, true)},
-  {label:"„War schön. Ich flieg Mittwoch heim.“", odds:"Laune +4", act:() => apply({mood:4}, `${n} lacht: „Gute Reise!“ Fairer Abschied.`, true)},
-  {label:"Schnell weg, die Jungs warten", odds:"Laune −4", act:() => apply({mood:-4}, `Hastiger Abschied von ${n}. Nicht die feine Art.`, false)}]})}; };
+  {label:"Zusammen frühstücken", odds:"Laune +4 · Tuk-Tuk 10 €", act:() => apply({mood:4, money:-10}, `Frühstück mit ${n}. Ihr tauscht Instagram, ohne Drama.`, true)},
+  {label:"„War schön. Ich flieg Mittwoch heim.“", odds:"Laune +2", act:() => apply({mood:2}, `${n} lacht: „Gute Reise!“ Fairer Abschied.`, true)},
+  {label:"Schnell weg, die Jungs warten", odds:"Laune −3", act:() => apply({mood:-3}, `Hastiger Abschied von ${n}. Nicht die feine Art.`, false)}]})}; };
 ARC.runde = (p, e, f) => {
   const ids = CAST.map(c => c.id), LV = [3, 4, 5], SHOW = 1 + f * .5, MAX = f > .5 ? 3 : 2, TA = 5 + f * 2; let lv = 0, ord = [], ph = 0, i = 0, t0 = 0, err = 0, ask = [], fb = null, start = 0; const FP = k => [30 + k % 3 * 50, 54 + (k / 3 | 0) * 50], DP = k => [30 + k % 3 * 50, 176 + (k / 3 | 0) * 34]; const deal = () => { const who = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5).slice(0, LV[lv]), dr = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5); ord = who.map((w, k) => [w, dr[k]]); ask = ord.slice().sort(() => Math.random() - .5); ph = 1; i = 0; t0 = T + .4; }; const next = () => { fb = null; i++; t0 = T; if(i >= ask.length){ lv++; if(lv >= LV.length) return arcEnd(true, 1 - err / (MAX + 1), "PROST, KELLNER!"); deal(); } };
   return {
@@ -4514,7 +4516,7 @@ ARC.bpong = (p, e, f) => {
 Object.assign(NPCS, { tuerst:{id:"npc", hair:"#1a1210", style:"bald", beard:"goatee", top:"#1b1b22", pants:"#1b1b22", shoes:"#111", skin:"#a56b45", bulky:true} });
 function skylineHD(g, h, rows){ const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#120f30"); gr.addColorStop(1, "#5a3a72"); g.fillStyle = gr; g.fillRect(0, 0, W, h + 2); ell(g, 30, 22, 8, 8, "#ffeec4"); glow(g, 30, 22, 24, "rgba(255,238,196,.35)"); [[-4, 34], [18, 50], [38, 28], [58, 62], [78, 40], [98, 54], [120, 32], [140, 58]].forEach(([x, b], i) => { box(g, x, h - b, 20, b + 4, 0, i % 2 ? "#2c2452" : "#352a5e", INK, .7); for(let r = 0; r < b / 10 - 1; r++) if((i + r) % 3 === 0) box(g, x + 4 + r % 2 * 7, h - b + 5 + r * 10, 4, 4, .6, "#ffd98a"); }); }
 const doorProblems = () => [G.flags.blueEye && "Veilchen", G.flags.wetGroom && "nasser Bräutigam", G.kater >= 2 && "Kater", G.mood < 25 && "miese Laune"].filter(Boolean);
-const towerTask = (id, pos, crate) => personTask({id, label:"Anstoßen!", verb:"Prost", required:true, pos, stand:[pos[0], pos[1] + 2], mg:{type:"arcade", kind:"turm", crate, title:crate ? "Bierkisten-Turm" : "Champagner-Turm", hint:`Tipp, wenn die Lage genau über der letzten steht. Zwölf Lagen müssen stehen.${crate ? "" : " Danach bringt jede weitere Lage 25 Punkte extra, bis er kippt!"}${G.flags.speech ? " Deine Rede rettet dir einen Fehler." : ""}`, attr:"chill", tag:"kontrolle"},
+const towerTask = (id, pos, crate) => personTask({id, label:"Anstoßen!", verb:"Prost", required:true, pos, stand:[pos[0], pos[1] + 2], mg:{type:"arcade", kind:"turm", crate, title:crate ? "Bierkisten-Turm" : "Champagner-Turm", hint:`Tipp, wenn die Lage genau über der letzten steht. Zwölf Lagen müssen stehen.${crate ? "" : " Danach bringt jede der nächsten zehn Lagen 5 Punkte extra, bis er kippt!"}${G.flags.speech ? " Deine Rede rettet dir einen Fehler." : ""}`, attr:"chill"},
   onResult:r => { G.towerExtra = r.extra || 0; if(r.ok) apply({mood:14}, crate ? "Zwölf Bierkisten hoch gestapelt. Die ganze Straße klatscht." : `Der Champagner-Turm steht, ${12 + G.towerExtra} Lagen hoch. Die ganze Bar klatscht.`, true); else apply({mood:-4, money:-40}, crate ? "Der Kistenturm kippt: 40 € Pfand." : "Der Champagner-Turm kracht zusammen: 40 €. Scherben bringen Glück!", false); if(G.flags.speech) apply({mood:8}, `Die Rede auf ${groomName()}: Tränen in den Augen.`, true); startFinale(); }});
 SCENES.rooftop = () => {
   let inside = false; const s = {
@@ -4525,7 +4527,7 @@ SCENES.rooftop = () => {
     tasks:[
       personTask({id:"tuer", label:"Am Türsteher vorbei", verb:"Reden", required:true, pos:[82, 206], stand:[78, 208], anim:"talk", mg:{type:"arcade", kind:"tuer", title:"Türsteher für zwei Minuten", hint:"", attr:"kopf", tag:"tuer"},
         onStart(){ const q = doorProblems(); this.mg.hint = `„Hilf mir kurz, dann kommt ihr rein.“ Wisch rechts = rein, links = raus. Die Regeln stehen oben.${q.length ? ` Weniger Fehler erlaubt: ${q.join(", ")}.` : ""}`; },
-        onResult:r => { if(r.ok && G.money >= SKY){ inside = true; G.flags.skyPaid = true; apply({mood:8, money:-SKY}, `Ihr seid drin! ${SKY} € Mindestverzehr, dafür 400 Bonuspunkte.`, true); } else { G.flags.street = true; if(r.ok){ G.flags.poor = true; apply({mood:-6}, `Der Türsteher nickt, aber die Kasse reicht nicht: ${SKY} € Mindestverzehr. Plan B: Straßenbar.`, false); } else apply({mood:-8}, "Kein Einlass in die Sky Bar. Plan B: Straßenbar gegenüber.", false); setTimeout(() => { if(scene && scene.id === "rooftop"){ scene = null; enterScene("streetbar"); } }, 1000); } }}),
+        onResult:r => { if(r.ok && G.money >= SKY){ inside = true; G.flags.skyPaid = true; apply({mood:8, money:-SKY}, `Ihr seid drin! ${SKY} € Mindestverzehr, dafür 180 Bonuspunkte.`, true); } else { G.flags.street = true; if(r.ok){ G.flags.poor = true; apply({mood:-6}, `Der Türsteher nickt, aber die Kasse reicht nicht: ${SKY} € Mindestverzehr. Plan B: Straßenbar.`, false); } else apply({mood:-8}, "Kein Einlass in die Sky Bar. Plan B: Straßenbar gegenüber.", false); setTimeout(() => { if(scene && scene.id === "rooftop"){ scene = null; enterScene("streetbar"); } }, 1000); } }}),
       Object.assign(towerTask("turm", [80, 128], false), {cond:() => inside}),
     ],
     props(){ const g = ctx, a = [{y:112, draw:() => { drawCharHD(NPCS.nok, 80, 108, {face:1, frame:1, pose:inside ? "wave" : "front", look:0}); box(g, 46, 101, 68, 15, 3, "#7a5aa8", INK, 1.1); box(g, 43, 98, 74, 5, 2, "#ffcf4d", INK, .9); }}]; if(!inside) a.push({y:196, draw:() => { [44, 116].forEach(x => { limb(g, x, 198, x, 180, "#e8bd4a", 2.2); ell(g, x, 179, 2.4, 2.4, "#e8bd4a", INK, .6); }); g.strokeStyle = "#c8323c"; g.lineWidth = 3; g.beginPath(); g.moveTo(44, 181); g.quadraticCurveTo(80, 196, 116, 181); g.stroke(); drawCharHD(NPCS.tuerst, 96, 199, {face:-1, frame:1, pose:"front", look:-.4}); }}); return a; },
@@ -4540,7 +4542,7 @@ SCENES.streetbar = () => ({
   fxTop(){ const g = ctx, vg = g.createRadialGradient(80, 140, 80, 80, 140, 185); vg.addColorStop(0, "rgba(14,8,34,0)"); vg.addColorStop(1, "rgba(14,8,34,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
 });
 ARC.tuer = (p, e, f) => {
-  const N = 18, RULES = [["Keine Hüte", q => q.hat], ["Keine Drinks", q => q.drink], ["Nur dunkle Kleidung", q => q.hell]].sort(() => Math.random() - .5), LIFE = clamp(4 - Math.min(2, doorProblems().length) + (f > .7 ? 1 : 0), 2, 5); let n = 0, err = 0, cur = null, t0 = 0, out = null, drag = null, dx = 0, banner = 0; const lv = () => Math.min(2, n / 6 | 0), bad = q => RULES.slice(0, lv() + 1).some(r => r[1](q)), TG = () => lerp(4.4, 2.7, n / N) * lerp(.9, 1.25, f); const mk = () => { let q, want = Math.random() < .5, k = 0; do { q = {hat:Math.random() < .3, drink:Math.random() < .3, hell:Math.random() < .35, h:Math.random() * 5 | 0, l:Math.random() < .45, b:Math.random() < .3}; } while(bad(q) !== want && k++ < 60); const c = {hair:["#2a1d18", "#7a5a3a", "#d8c060", "#1a1210", "#a5532a"][q.h], style:["short", "neat", "messy", "short", "neat"][q.h], long:q.l, beard:!q.l && q.b ? "full" : "none", top:q.hell ? pick(["#ffd23a", "#ff7ac0", "#7ce0ff"]) : pick(["#2a2a3a", "#3a2a3a", "#22303a"]), pants:"#2a2a34", shoes:"#111", skin:["#f1c6a5", "#d9a17a", "#a56b45"][q.h % 3]}; if(q.hat) c.hat = "#c98a3a"; cur = {q, c}; t0 = T; dx = 0; };
+  const N = 18, RULES = [["Keine Hüte", q => q.hat], ["Keine Drinks", q => q.drink], ["Nur dunkle Kleidung", q => q.hell]].sort(() => Math.random() - .5), LIFE = clamp(4 - Math.min(2, doorProblems().length) + (f > .7 ? 1 : 0), 2, 5); let n = 0, err = 0, cur = null, t0 = 0, out = null, drag = null, dx = 0, banner = 0; const lv = () => Math.min(2, n / 6 | 0), bad = q => RULES.slice(0, lv() + 1).some(r => r[1](q)), TG = () => lerp(4.9, 3.3, n / N) * lerp(.9, 1.25, f); const mk = () => { let q, want = Math.random() < .5, k = 0; do { q = {hat:Math.random() < .3, drink:Math.random() < .3, hell:Math.random() < .35, h:Math.random() * 5 | 0, l:Math.random() < .45, b:Math.random() < .3}; } while(bad(q) !== want && k++ < 60); const c = {hair:["#2a1d18", "#7a5a3a", "#d8c060", "#1a1210", "#a5532a"][q.h], style:["short", "neat", "messy", "short", "neat"][q.h], long:q.l, beard:!q.l && q.b ? "full" : "none", top:q.hell ? pick(["#ffd23a", "#ff7ac0", "#7ce0ff"]) : pick(["#2a2a3a", "#3a2a3a", "#22303a"]), pants:"#2a2a34", shoes:"#111", skin:["#f1c6a5", "#d9a17a", "#a56b45"][q.h % 3]}; if(q.hat) c.hat = "#c98a3a"; cur = {q, c}; t0 = T; dx = 0; };
   return {
     hd:true, label:"Rein", get st(){ return {bad:cur && bad(cur.q), busy:!!out || !cur || T < banner}; }, goal:() => `Gast ${Math.min(N, n + 1)}/${N} · Fehler ${err}/${LIFE}`, onA(){ this.dec(1); }, dec(d){ if(out || !cur || this.over || T < banner) return; const ok = d ? (d > 0) !== bad(cur.q) : false; out = {d, ok, t:T, x:dx}; if(!ok){ err++; const r = RULES.slice(0, lv() + 1).find(r => r[1](cur.q)); note({x:80, y:92}, !d ? "Zu langsam!" : r ? r[0] + "!" : "Der war okay!", .8, {color:"#d64545"}); } }, onDown(x, y){ if(y > 208){ this.dec(x < 80 ? -1 : 1); return; } drag = x; }, onMove(x){ if(drag !== null && cvHeld && !out) dx = x - drag; }, onUp(){ if(drag !== null && Math.abs(dx) > 20) this.dec(Math.sign(dx)); else dx = 0; drag = null; },
     update(){ if(this.over) return; if(!cur){ banner = T + 1.3; mk(); t0 = banner; } const [jx] = inputVec(); if(Math.abs(jx) > .6 && !out && T > t0 + .25) this.dec(Math.sign(jx)); if(!out && T > Math.max(t0, banner) + TG()) this.dec(0); if(out && T > out.t + (out.ok ? .32 : .75)){ out = null; n++; if(err > LIFE - 1) return arcEnd(false, n / N, "KEIN EINLASS!"); if(n >= N) return arcEnd(true, 1 - err / LIFE, "REINSPAZIERT!"); if(n % 6 === 0) banner = T + 1.5; mk(); if(T < banner) t0 = banner; } },
@@ -4551,15 +4553,15 @@ ARC.tuer = (p, e, f) => {
   };
 };
 ARC.turm = (p, e, f) => {
-  const N = 12, MAXX = 24, LH = 15, st = [{x:80, w:72}]; let save = G.flags.speech ? 1 : 0, x = 80, dir = 1, camY = 0, start = 0, drops = [], perf = 0, shake = 0, last = -9; const spd = () => (lerp(58, 122, Math.min(1, (st.length - 1) / N)) + Math.max(0, st.length - 1 - N) * 6) * lerp(1.12, .82, f), top = () => st[st.length - 1], span = () => top().w / 2 + 34;
-  const drop = () => { if(T < last + .25) return; last = T; const t = top(), d = x - t.x, w = t.w - Math.abs(d); if(w < 9){ if(st.length > N){ drops.push({x, w:t.w, y:0, v:0, r:0}); shake = .6; arcEnd(true, 1, st.length - 1 - N ? `PROST! +${(st.length - 1 - N) * 25}` : "PROST!", {extra:st.length - 1 - N}); return; } if(save){ save = 0; note({x:80, y:70}, "Die Rede lenkt alle ab. Weiter!", 1.5, {color:"#1f9d55"}); return; } drops.push({x, w:t.w, y:0, v:0, r:0}); shake = 1; arcEnd(false, (st.length - 1) / N, p.crate ? "KISTENSALAT!" : "SCHERBEN!"); return; } if(Math.abs(d) < 2.6 + f * 1.6){ perf++; st.push({x:t.x, w:Math.min(72, t.w + (perf > 1 ? 4 : 0))}); note({x:80, y:80}, perf > 1 ? `PERFEKT ×${perf}` : "PERFEKT!", .6, {color:"#1f9d55"}); burst(t.x, 150, ["#ffcf4d", "#fff"], 14, 50, 40); } else { perf = 0; st.push({x:t.x + d / 2, w}); drops.push({x:x + Math.sign(d) * w / 2, w:Math.abs(d), y:0, v:0, r:0}); } dir = Math.random() < .5 ? -1 : 1; x = top().x - dir * span(); if(st.length === N + 1){ burst(80, 110, ["#ffcf4d", "#fff", "#ff7ac0"], 50, 80, 50); if(p.crate) arcEnd(true, top().w / 72, "PROST!"); else { note({x:80, y:62}, "GESCHAFFT! Jetzt zählt jede Lage extra!", 1.8, {color:"#1f9d55"}); top().w = Math.max(top().w, 44); } } else if(st.length > N + 1){ note({x:80, y:62}, "+25 Punkte", .6, {color:"#c98a10"}); if(st.length - 1 - N >= MAXX) arcEnd(true, 1, "WELTREKORD!", {extra:MAXX}); } };
+  const N = 12, MAXX = 10, LH = 15, st = [{x:80, w:72}]; let save = G.flags.speech ? 1 : 0, x = 80, dir = 1, camY = 0, start = 0, drops = [], perf = 0, shake = 0, last = -9; const spd = () => (lerp(58, 122, Math.min(1, (st.length - 1) / N)) + Math.max(0, st.length - 1 - N) * 6) * lerp(1.12, .82, f), top = () => st[st.length - 1], span = () => top().w / 2 + 34;
+  const drop = () => { if(T < last + .25) return; last = T; const t = top(), d = x - t.x, w = t.w - Math.abs(d); if(w < 9){ if(st.length > N){ drops.push({x, w:t.w, y:0, v:0, r:0}); shake = .6; arcEnd(true, 1, st.length - 1 - N ? `PROST! +${(st.length - 1 - N) * 5}` : "PROST!", {extra:st.length - 1 - N}); return; } if(save){ save = 0; note({x:80, y:70}, "Die Rede lenkt alle ab. Weiter!", 1.5, {color:"#1f9d55"}); return; } drops.push({x, w:t.w, y:0, v:0, r:0}); shake = 1; arcEnd(false, (st.length - 1) / N, p.crate ? "KISTENSALAT!" : "SCHERBEN!"); return; } if(Math.abs(d) < 2.6 + f * 1.6){ perf++; st.push({x:t.x, w:Math.min(72, t.w + (perf > 1 ? 4 : 0))}); note({x:80, y:80}, perf > 1 ? `PERFEKT ×${perf}` : "PERFEKT!", .6, {color:"#1f9d55"}); burst(t.x, 150, ["#ffcf4d", "#fff"], 14, 50, 40); } else { perf = 0; st.push({x:t.x + d / 2, w}); drops.push({x:x + Math.sign(d) * w / 2, w:Math.abs(d), y:0, v:0, r:0}); } dir = Math.random() < .5 ? -1 : 1; x = top().x - dir * span(); if(st.length === N + 1){ burst(80, 110, ["#ffcf4d", "#fff", "#ff7ac0"], 50, 80, 50); if(p.crate) arcEnd(true, top().w / 72, "PROST!"); else { note({x:80, y:62}, "GESCHAFFT! Jetzt zählt jede Lage extra!", 1.8, {color:"#1f9d55"}); top().w = Math.max(top().w, 44); } } else if(st.length > N + 1){ note({x:80, y:62}, "+5 Punkte", .6, {color:"#c98a10"}); if(st.length - 1 - N >= MAXX) arcEnd(true, 1, "WELTREKORD!", {extra:MAXX}); } };
   const layer = (g, x0, w, y, i) => { if(p.crate){ box(g, x0 - w / 2, y - LH + 1, w, LH - 1, 1.6, i % 2 ? "#3f8a4c" : "#c8323c", INK, 1); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x0 - w / 2 + 2, y - LH + 4, w - 4, 2); if(w > 30) txt(g, "CHANG", x0, y - 5, 6, "#fff", "center", {out:0}); return; } const n = Math.max(1, Math.round(w / 9)); for(let k = 0; k < n; k++){ const a = x0 - w / 2 + (k + .5) * w / n; seg(g, a, y - 1.6, a, y - 5, "#e6f4ff", 1); poly(g, [[a - 3.6, y - 12.6], [a + 3.6, y - 12.6], [a, y - 4.6]], "#ffe08a", "#fff", .8); } box(g, x0 - w / 2 - 1, y - 2, w + 2, 2.4, 1, "#e8bd4a", INK, .6); };
   return {
-    hd:true, label:"Absetzen", get st(){ return {x, tx:top().x, dir, v:spd(), n:st.length - 1}; }, drop, goal:() => st.length > N ? `Bonus-Lagen ${st.length - 1 - N} · +${(st.length - 1 - N) * 25} Punkte` : `Lage ${st.length}/${N}`, onA(){ drop(); }, onDown(){ drop(); },
+    hd:true, label:"Absetzen", get st(){ return {x, tx:top().x, dir, v:spd(), n:st.length - 1}; }, drop, goal:() => st.length > N ? `Bonus-Lagen ${st.length - 1 - N} · +${(st.length - 1 - N) * 5} Punkte` : `Lage ${st.length}/${N}`, onA(){ drop(); }, onDown(){ drop(); },
     update(dt){ drops.forEach(d => { d.v += 300 * dt; d.y += d.v * dt; d.r += dt * 2; }); drops = drops.filter(d => d.y < 260); shake = Math.max(0, shake - dt * 2); if(this.over) return; if(!start){ start = T; x = 80 - span(); } x += dir * spd() * dt; const s = span(); if(x > top().x + s) dir = -1; if(x < top().x - s) dir = 1; camY += (Math.max(0, st.length - 4) * LH - camY) * Math.min(1, dt * 5); },
     render(){
       const g = ctx, B = 206; g.fillStyle = p.crate ? "#3a2e40" : "#3a2e58"; g.fillRect(0, 140, W, H); skylineHD(g, 150); g.save(); g.translate(Math.sin(T * 60) * shake * 3, camY); box(g, -10, B, 180, 80, 0, p.crate ? "#4a3a48" : "#5a3a7a", INK, 1.2); box(g, 26, B - 1, 108, 8, 3, "#ffcf4d", INK, 1.2); st.forEach((l, i) => layer(g, l.x, l.w, B - i * LH, i)); const y = B - st.length * LH; if(!this.over){ g.save(); g.globalAlpha = .18; g.fillStyle = "#fff"; g.fillRect(top().x - top().w / 2, y - 26, top().w, 26 + 12); g.restore(); layer(g, x, top().w, y - 5, st.length); } drops.forEach(d => { g.save(); g.translate(d.x, y + d.y); g.rotate(d.r); layer(g, 0, d.w, 7, 0); g.restore(); }); g.restore();
-      hdHeader(p.crate ? "Bierkisten-Turm" : "Champagner-Turm", st.length > N ? `+${(st.length - 1 - N) * 25}` : `${st.length}/${N}`); if(save) txt(g, "♥ Rede in der Hinterhand", 80, 24, 7, "#ffb0c0"); drawNotes(); arcBanner();
+      hdHeader(p.crate ? "Bierkisten-Turm" : "Champagner-Turm", st.length > N ? `+${(st.length - 1 - N) * 5}` : `${st.length}/${N}`); if(save) txt(g, "♥ Rede in der Hinterhand", 80, 24, 7, "#ffb0c0"); drawNotes(); arcBanner();
     },
   };
 };
@@ -4614,15 +4616,14 @@ function startFinale(){
   player.locked = true;
   finale = {t0:T, c};
   cx = c[0]; cy = c[1]; prostBurst = false;
-  G.wins++;
   const runG = G; setTimeout(() => { if(G === runG && finale) showResult(); }, 4200);
 }
 function computeEnding(){
   const score = Math.max(0, scoreParts().reduce((a, q) => a + q[1], 0));
   let title, line;
-  if(score >= 1700){ title = "LEGENDÄRER JGA"; line = `${groomName()} wird noch bei der Silberhochzeit davon erzählen.`; }
-  else if(score >= 1200){ title = "EIN JGA FÜR DIE GESCHICHTSBÜCHER"; line = "Ein paar Pannen, aber genau die machen die besten Geschichten."; }
-  else if(score >= 650){ title = "WAS IN BANGKOK PASSIERT …"; line = "… bleibt besser in Bangkok. Ihr wart dabei, das zählt."; }
+  if(score >= 1600){ title = "LEGENDÄRER JGA"; line = `${groomName()} wird noch bei der Silberhochzeit davon erzählen.`; }
+  else if(score >= 1150){ title = "EIN JGA FÜR DIE GESCHICHTSBÜCHER"; line = "Ein paar Pannen, aber genau die machen die besten Geschichten."; }
+  else if(score >= 700){ title = "WAS IN BANGKOK PASSIERT …"; line = "… bleibt besser in Bangkok. Ihr wart dabei, das zählt."; }
   else { title = "ÜBERLEBT."; line = "Pleite, verkatert, aber zusammen. Nächstes Mal Gardasee?"; }
   return {score, title, line};
 }
@@ -4720,7 +4721,7 @@ function showTitle(){
    MONEY (v10): second chances, sky bar minimum spend, going broke  +  HIGH SCORES
    ===================================================================== */
 const SKY = 400;
-const RISK = {exen:"Kater und 60 € für die Stammtisch-Runde", rennen:"40 € und schlechte Laune", wecken:"keine Tickets, doppelte Strafe droht", kontrolle:() => G.flags.noTickets ? "120 € Strafe" : "60 € Strafe", security:"beim Sprint fehlt euch Zeit", sprint:"Flug verpasst: 250 € und Umweg über Doha", rede:"keine Rede fürs Finale", sturm:"Kater und miese Laune", bags:"Rucksack und Pass sind weg", fahrt:"60 € für das kaputte Tuk-Tuk", zeugen:"40 € für einen Tipp", menge:"30 € Finderlohn", boot:"60 € und ein nasser Bräutigam", runde:"45 € und ein Kater", tuer:"kein Einlass in die Sky Bar", turm:"40 € für die Scherben"};
+const RISK = {exen:"Kater und 40 € für die Stammtisch-Runde", rennen:"40 € und schlechte Laune", wecken:"keine Tickets, doppelte Strafe droht", kontrolle:() => G.flags.noTickets ? "100 € Strafe" : "60 € Strafe", security:"beim Sprint fehlt euch Zeit", sprint:"Flug verpasst: 120 € und Umweg über Doha", rede:"keine Rede fürs Finale", sturm:"Kater und miese Laune", bags:"Rucksack und Pass sind weg", fahrt:"40 € für das kaputte Tuk-Tuk", zeugen:"40 € für einen Tipp", menge:"30 € Finderlohn", boot:"40 € und ein nasser Bräutigam", runde:"45 € und ein Kater", tuer:"kein Einlass in die Sky Bar", turm:"40 € für die Scherben"};
 let offer = null;
 const chancePrice = () => 150 + 50 * (G.chances || 0);
 /* after a lost story game: pay once per game to try again, or live with it */
@@ -4734,10 +4735,10 @@ function maybeOffer(t, res){
   document.getElementById("ofNo").onclick = () => { if(!offer) return; close(); finishTask(t, res); updateHud(true); }; updateHud(true);
 }
 /* arriving somewhere with an empty wallet */
-function brokeCheck(id){ if(!G || G.money > 0 || G.brokeAt === id || id === "biergarten") return; G.brokeAt = id; apply({mood:-8}, "Kasse leer: Heute gibt es nur Wasser und Toastbrot.", false); }
+function brokeCheck(id){ if(G && id === "flight") G.flags.high = false; if(!G || G.money > 0 || G.brokeAt === id || id === "biergarten") return; G.brokeAt = id; apply({mood:-4}, "Kasse leer: Heute gibt es nur Wasser und Toastbrot.", false); }
 
 /* ---- high scores: always kept here, shared through the online list when SCORE_DB is set ---- */
-const SCORE_DB = "https://die-sechs-bangkok-default-rtdb.europe-west1.firebasedatabase.app", SCORE_KEY = "jga_scores_v1"; let runScore = null, newEntry = null, online = null;
+const SCORE_DB = "https://die-sechs-bangkok-default-rtdb.europe-west1.firebasedatabase.app", SCORE_KEY = "jga_scores_v2"; let runScore = null, newEntry = null, online = null;
 const cleanScores = l => (Array.isArray(l) ? l : []).filter(e => e && BYID[e.p] && isFinite(e.s) && typeof e.n === "string").map(e => ({...e, n:e.n.slice(0, 14)})).sort((a, b) => b.s - a.s);
 function loadScores(){ try{ return cleanScores(JSON.parse(localStorage.getItem(SCORE_KEY) || "[]")); }catch(_){ return []; } }
 function writeScores(l){ try{ localStorage.setItem(SCORE_KEY, JSON.stringify(l.slice(0, 50))); return true; }catch(_){ return false; } }
@@ -4757,7 +4758,7 @@ function drawScores(ul, l){
 async function fillScores(ul, note){ drawScores(ul, online || loadScores()); if(!SCORE_DB){ note.textContent = "Nur auf diesem Handy gespeichert."; return; } note.textContent = "Lade gemeinsame Liste …"; const ok = await syncScores(); drawScores(ul, ok ? online : loadScores()); note.textContent = ok ? (waiting().length ? "Dein Eintrag wird noch übertragen. Öffne die Bestenliste in ein paar Minuten noch einmal." : "") : "Keine Verbindung: Das sind nur die Einträge von diesem Handy. Neue werden später nachgetragen."; }
 const hsId = i => document.getElementById(i);
 function prepareScoreForm(score){ runScore = {id:G.rid || Date.now() + "-" + Math.random().toString(36).slice(2, 10), s:score, p:G.pid, st:!!G.flags.street, q:{m:G.money, l:G.mood, w:G.wins, f:G.fails, k:G.kater, x:G.towerExtra || 0, nb:!!G.flags.wetGroom, pv:!!G.flags.passLost}}; newEntry = null; hsId("hsForm").hidden = false; hsId("hsMsg").textContent = ""; try{ hsId("hsName").value = localStorage.getItem("jga_player") || ""; }catch(_){ hsId("hsName").value = ""; } hsId("resPoints").innerHTML = scoreParts().filter(q => q[1]).map(([k, v]) => `<div><span>${k}</span><b>${v > 0 ? "+" : "−"}${Math.abs(v)}</b></div>`).join(""); fillScores(hsId("hsList"), hsId("hsNote")); }
-function scoreParts(){ const f = G.flags; return [[`Kasse (${G.money} €)`, Math.round(G.money / 2)], ["Laune", G.mood * 4], [`${G.wins} Spiele geschafft`, G.wins * 35], [`${G.fails} Spiele gepatzt`, -G.fails * 10], ["Sky Bar", f.street ? 0 : 400], [`${G.towerExtra || 0} Bonus-Lagen`, (G.towerExtra || 0) * 25], ["Kater", -G.kater * 20], ["Nasser Bräutigam", f.wetGroom ? -30 : 0], ["Pass verloren", f.passLost ? -20 : 0]]; }
+function scoreParts(){ const f = G.flags; return [[`${G.wins} Spiele geschafft`, G.wins * 50], ["Laune", G.mood * 3], [`Kasse (${G.money} €)`, Math.round(G.money / 4)], ["Sky Bar", f.street ? 0 : 180], [`${G.towerExtra || 0} Bonus-Lagen`, (G.towerExtra || 0) * 5], ["Kater", -G.kater * 15], ["Nasser Bräutigam", f.wetGroom ? -20 : 0], ["Pass verloren", f.passLost ? -20 : 0]]; }
 hsId("hsForm").addEventListener("submit", async ev => { ev.preventDefault(); if(!runScore) return; const inp = hsId("hsName"), msg = hsId("hsMsg"), n = inp.value.replace(/\s+/g, " ").trim().slice(0, 14); if(!n){ msg.textContent = "Bitte einen Namen eintragen."; inp.focus(); return; } const id = runScore.id, e = {n, d:Date.now(), ...runScore}; if(!storeScore(e) && !SCORE_DB){ msg.textContent = "Speichern hat nicht geklappt. Ist der private Modus an?"; return; } runScore = null; newEntry = id; try{ localStorage.setItem("jga_player", n); }catch(_){} inp.blur(); hsId("hsForm").hidden = true; msg.textContent = "Eingetragen!"; if(SCORE_DB && !loadScores().some(q => q.id === id)) await sendScore(e).catch(() => { msg.textContent = "Eintragen hat nicht geklappt. Prüf bitte deine Verbindung."; }); await fillScores(hsId("hsList"), hsId("hsNote")); const rank = (online || loadScores()).findIndex(q => q.id === id) + 1; if(rank && newEntry === id) msg.textContent = `Eingetragen: Platz ${rank}!`; });
 ["keydown", "keyup"].forEach(k => document.getElementById("hsName").addEventListener(k, e => e.stopPropagation()));
 document.getElementById("hsBtn").onclick = () => { newEntry = null; fillScores(hsId("hsList2"), hsId("hsNote2")); showScreen("scores"); };
@@ -4899,7 +4900,7 @@ Promise.race([new Promise(r => setTimeout(r, 2500)), document.fonts && document.
 window.__jga = {
   get G(){ return G; }, get scene(){ return scene; }, get mode(){ return mode; }, get mg(){ return mg; }, get player(){ return player; }, get finale(){ return finale; },
   newRun, enterScene, startScene, taskPos, pressA, mgChoose, memoryTap, leaveScene, nearTask, exitOpen, requiredLeft,
-  get offer(){ return offer; }, computeEnding, loadScores,
+  get offer(){ return offer; }, computeEnding, loadScores, finishTask, STATS,
   get arc(){ return arc; }, get T(){ return T; }, XI, C4, setCv(v){ cvHeld = v; }, tick(n, dt){ for(let i = 0; i < n; i++) update(dt || 1 / 60); }, openArc(k, extra, cb){ openArcade({kind:k, title:k, ...extra}, cb || (() => {})); arcStart(); }, setHold(v){ aHeld = v; }, CH,
   force(ok){ if(arc && !arc.over){ arcEnd(ok, ok ? 1 : 0, null, {pnl: ok ? 0.03 : -0.03}); return; } if(mg && mg.m.type === "flirt" && !mg.over){ mg.flirt = ok ? (window.__ons === false ? "number" : "ons") : "no"; endMG(ok, ok ? 1 : 0, 0.05); return; } if(mg && !mg.over){ if(mg.m.type === "haggle") mg.deal = ok ? mg.min : Math.round(mg.m.start * 1.3); if(mg.m.type === "choice"){ const o = mg.m.options.find(x => !x.cost) || mg.m.options[0]; mg.choice = o; } endMG(ok, ok ? 1 : 0, 0.05); } },
   openMG:(m, cb) => openMG(m, null, cb), setStatAll(v){ Object.keys(ATTR).forEach(k => STATS[G.pid][k] = v); }, setStat(a, v){ STATS[G.pid][a] = v; }, get keys(){ return keys; }, setG(o){ Object.assign(G, o); },
