@@ -170,6 +170,8 @@
   .hs-list{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px} .hs-list li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:7px 12px 7px 8px;text-align:left} .hs-list li.new{border-color:var(--beer);background:#33261a} .hs-list li.hs-empty{justify-content:center;color:var(--muted);font-size:14px;padding:14px}
   .hs-nr{width:22px;text-align:center;font-family:var(--head);font-size:17px;color:var(--muted)} .hs-list li:nth-child(1) .hs-nr{color:var(--beer)} .hs-face{width:42px;height:42px;border-radius:9px;border:1.5px solid #000;flex:none} .hs-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .hs-who b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hs-who small{font-size:12.5px;color:var(--muted)} .hs-pts{font-family:var(--head);font-weight:400;font-size:20px;color:var(--beer)}
   #title .ghost{background:rgba(18,14,22,.82);border-color:#8a7492}
+  .hs-note{margin:0;font-size:13px;line-height:1.45;color:var(--muted)} .hs-note:empty{display:none}
+  .hs-points{width:100%;display:flex;flex-direction:column;gap:2px} .hs-points div{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink)} .hs-points b{font-weight:500;color:var(--beer);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -247,6 +249,9 @@
     <p class="hs-msg" id="hsMsg" role="status"></p>
     <div class="res-h">Bestenliste</div>
     <ol class="hs-list" id="hsList"></ol>
+    <p class="hs-note" id="hsNote"></p>
+    <div class="res-h">So kommen deine Punkte zustande</div>
+    <div class="hs-points" id="resPoints"></div>
     <div class="res-h">Deine Reise</div>
     <div class="res-stats" id="resStats"></div>
     <div class="res-h">Was passiert ist</div>
@@ -259,6 +264,7 @@
   <div class="scr-in">
     <h2 class="card-title">Bestenliste</h2>
     <ol class="hs-list" id="hsList2"></ol>
+    <p class="hs-note" id="hsNote2"></p>
     <button class="big" id="hsBack" type="button">Zurück</button>
   </div>
 </section>
@@ -4508,8 +4514,8 @@ ARC.bpong = (p, e, f) => {
 Object.assign(NPCS, { tuerst:{id:"npc", hair:"#1a1210", style:"bald", beard:"goatee", top:"#1b1b22", pants:"#1b1b22", shoes:"#111", skin:"#a56b45", bulky:true} });
 function skylineHD(g, h, rows){ const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#120f30"); gr.addColorStop(1, "#5a3a72"); g.fillStyle = gr; g.fillRect(0, 0, W, h + 2); ell(g, 30, 22, 8, 8, "#ffeec4"); glow(g, 30, 22, 24, "rgba(255,238,196,.35)"); [[-4, 34], [18, 50], [38, 28], [58, 62], [78, 40], [98, 54], [120, 32], [140, 58]].forEach(([x, b], i) => { box(g, x, h - b, 20, b + 4, 0, i % 2 ? "#2c2452" : "#352a5e", INK, .7); for(let r = 0; r < b / 10 - 1; r++) if((i + r) % 3 === 0) box(g, x + 4 + r % 2 * 7, h - b + 5 + r * 10, 4, 4, .6, "#ffd98a"); }); }
 const doorProblems = () => [G.flags.blueEye && "Veilchen", G.flags.wetGroom && "nasser Bräutigam", G.kater >= 2 && "Kater", G.mood < 25 && "miese Laune"].filter(Boolean);
-const towerTask = (id, pos, crate) => personTask({id, label:"Anstoßen!", verb:"Prost", required:true, pos, stand:[pos[0], pos[1] + 2], mg:{type:"arcade", kind:"turm", crate, title:crate ? "Bierkisten-Turm" : "Champagner-Turm", hint:`Tipp, wenn die Lage genau über der letzten steht. Zwölf Lagen, dann wird angestoßen!${G.flags.speech ? " Deine Rede rettet dir einen Fehler." : ""}`, attr:"chill", tag:"kontrolle"},
-  onResult:r => { if(r.ok) apply({mood:14}, crate ? "Zwölf Bierkisten hoch gestapelt. Die ganze Straße klatscht." : "Der Champagner-Turm steht. Die ganze Bar klatscht.", true); else apply({mood:-4, money:-40}, crate ? "Der Kistenturm kippt: 40 € Pfand." : "Der Champagner-Turm kracht zusammen: 40 €. Scherben bringen Glück!", false); if(G.flags.speech) apply({mood:8}, `Die Rede auf ${groomName()}: Tränen in den Augen.`, true); startFinale(); }});
+const towerTask = (id, pos, crate) => personTask({id, label:"Anstoßen!", verb:"Prost", required:true, pos, stand:[pos[0], pos[1] + 2], mg:{type:"arcade", kind:"turm", crate, title:crate ? "Bierkisten-Turm" : "Champagner-Turm", hint:`Tipp, wenn die Lage genau über der letzten steht. Zwölf Lagen müssen stehen.${crate ? "" : " Danach bringt jede weitere Lage 25 Punkte extra, bis er kippt!"}${G.flags.speech ? " Deine Rede rettet dir einen Fehler." : ""}`, attr:"chill", tag:"kontrolle"},
+  onResult:r => { G.towerExtra = r.extra || 0; if(r.ok) apply({mood:14}, crate ? "Zwölf Bierkisten hoch gestapelt. Die ganze Straße klatscht." : `Der Champagner-Turm steht, ${12 + G.towerExtra} Lagen hoch. Die ganze Bar klatscht.`, true); else apply({mood:-4, money:-40}, crate ? "Der Kistenturm kippt: 40 € Pfand." : "Der Champagner-Turm kracht zusammen: 40 €. Scherben bringen Glück!", false); if(G.flags.speech) apply({mood:8}, `Die Rede auf ${groomName()}: Tränen in den Augen.`, true); startFinale(); }});
 SCENES.rooftop = () => {
   let inside = false; const s = {
     id:"rooftop", hd:true, place:"LEVEL 9 · SKY BAR 63", spawn:[80, 230, 1, [0, 1]], get bounds(){ return inside ? [12, 118, 148, 234] : [12, 206, 148, 236]; }, exit:null, exitLabel:"", get spots(){ return inside ? [[46, 150, "drink", 1], [118, 152, "talk", -1]] : [[56, 226, "phone", 1], [112, 228, "talk", -1]]; },
@@ -4519,7 +4525,7 @@ SCENES.rooftop = () => {
     tasks:[
       personTask({id:"tuer", label:"Am Türsteher vorbei", verb:"Reden", required:true, pos:[82, 206], stand:[78, 208], anim:"talk", mg:{type:"arcade", kind:"tuer", title:"Türsteher für zwei Minuten", hint:"", attr:"kopf", tag:"tuer"},
         onStart(){ const q = doorProblems(); this.mg.hint = `„Hilf mir kurz, dann kommt ihr rein.“ Wisch rechts = rein, links = raus. Die Regeln stehen oben.${q.length ? ` Weniger Fehler erlaubt: ${q.join(", ")}.` : ""}`; },
-        onResult:r => { if(r.ok && G.money >= SKY){ inside = true; G.flags.skyPaid = true; apply({mood:8, money:-SKY}, `Ihr seid drin! ${SKY} € Mindestverzehr für die Sky Bar.`, true); } else { G.flags.street = true; if(r.ok){ G.flags.poor = true; apply({mood:-6}, `Der Türsteher nickt, aber die Kasse reicht nicht: ${SKY} € Mindestverzehr. Plan B: Straßenbar.`, false); } else apply({mood:-8}, "Kein Einlass in die Sky Bar. Plan B: Straßenbar gegenüber.", false); setTimeout(() => { if(scene && scene.id === "rooftop"){ scene = null; enterScene("streetbar"); } }, 1000); } }}),
+        onResult:r => { if(r.ok && G.money >= SKY){ inside = true; G.flags.skyPaid = true; apply({mood:8, money:-SKY}, `Ihr seid drin! ${SKY} € Mindestverzehr, dafür 400 Bonuspunkte.`, true); } else { G.flags.street = true; if(r.ok){ G.flags.poor = true; apply({mood:-6}, `Der Türsteher nickt, aber die Kasse reicht nicht: ${SKY} € Mindestverzehr. Plan B: Straßenbar.`, false); } else apply({mood:-8}, "Kein Einlass in die Sky Bar. Plan B: Straßenbar gegenüber.", false); setTimeout(() => { if(scene && scene.id === "rooftop"){ scene = null; enterScene("streetbar"); } }, 1000); } }}),
       Object.assign(towerTask("turm", [80, 128], false), {cond:() => inside}),
     ],
     props(){ const g = ctx, a = [{y:112, draw:() => { drawCharHD(NPCS.nok, 80, 108, {face:1, frame:1, pose:inside ? "wave" : "front", look:0}); box(g, 46, 101, 68, 15, 3, "#7a5aa8", INK, 1.1); box(g, 43, 98, 74, 5, 2, "#ffcf4d", INK, .9); }}]; if(!inside) a.push({y:196, draw:() => { [44, 116].forEach(x => { limb(g, x, 198, x, 180, "#e8bd4a", 2.2); ell(g, x, 179, 2.4, 2.4, "#e8bd4a", INK, .6); }); g.strokeStyle = "#c8323c"; g.lineWidth = 3; g.beginPath(); g.moveTo(44, 181); g.quadraticCurveTo(80, 196, 116, 181); g.stroke(); drawCharHD(NPCS.tuerst, 96, 199, {face:-1, frame:1, pose:"front", look:-.4}); }}); return a; },
@@ -4545,15 +4551,15 @@ ARC.tuer = (p, e, f) => {
   };
 };
 ARC.turm = (p, e, f) => {
-  const N = 12, LH = 15, st = [{x:80, w:72}]; let save = G.flags.speech ? 1 : 0, x = 80, dir = 1, camY = 0, start = 0, drops = [], perf = 0, shake = 0, last = -9; const spd = () => lerp(58, 122, (st.length - 1) / N) * lerp(1.12, .82, f), top = () => st[st.length - 1], span = () => top().w / 2 + 34;
-  const drop = () => { if(T < last + .25) return; last = T; const t = top(), d = x - t.x, w = t.w - Math.abs(d); if(w < 9){ if(save){ save = 0; note({x:80, y:70}, "Die Rede lenkt alle ab. Weiter!", 1.5, {color:"#1f9d55"}); return; } drops.push({x, w:t.w, y:0, v:0, r:0}); shake = 1; arcEnd(false, (st.length - 1) / N, p.crate ? "KISTENSALAT!" : "SCHERBEN!"); return; } if(Math.abs(d) < 2.6 + f * 1.6){ perf++; st.push({x:t.x, w:Math.min(72, t.w + (perf > 1 ? 4 : 0))}); note({x:80, y:80}, perf > 1 ? `PERFEKT ×${perf}` : "PERFEKT!", .6, {color:"#1f9d55"}); burst(t.x, 150, ["#ffcf4d", "#fff"], 14, 50, 40); } else { perf = 0; st.push({x:t.x + d / 2, w}); drops.push({x:x + Math.sign(d) * w / 2, w:Math.abs(d), y:0, v:0, r:0}); } dir = Math.random() < .5 ? -1 : 1; x = top().x - dir * span(); if(st.length > N){ burst(80, 110, ["#ffcf4d", "#fff", "#ff7ac0"], 50, 80, 50); arcEnd(true, top().w / 72, "PROST!"); } };
+  const N = 12, MAXX = 24, LH = 15, st = [{x:80, w:72}]; let save = G.flags.speech ? 1 : 0, x = 80, dir = 1, camY = 0, start = 0, drops = [], perf = 0, shake = 0, last = -9; const spd = () => (lerp(58, 122, Math.min(1, (st.length - 1) / N)) + Math.max(0, st.length - 1 - N) * 6) * lerp(1.12, .82, f), top = () => st[st.length - 1], span = () => top().w / 2 + 34;
+  const drop = () => { if(T < last + .25) return; last = T; const t = top(), d = x - t.x, w = t.w - Math.abs(d); if(w < 9){ if(st.length > N){ drops.push({x, w:t.w, y:0, v:0, r:0}); shake = .6; arcEnd(true, 1, st.length - 1 - N ? `PROST! +${(st.length - 1 - N) * 25}` : "PROST!", {extra:st.length - 1 - N}); return; } if(save){ save = 0; note({x:80, y:70}, "Die Rede lenkt alle ab. Weiter!", 1.5, {color:"#1f9d55"}); return; } drops.push({x, w:t.w, y:0, v:0, r:0}); shake = 1; arcEnd(false, (st.length - 1) / N, p.crate ? "KISTENSALAT!" : "SCHERBEN!"); return; } if(Math.abs(d) < 2.6 + f * 1.6){ perf++; st.push({x:t.x, w:Math.min(72, t.w + (perf > 1 ? 4 : 0))}); note({x:80, y:80}, perf > 1 ? `PERFEKT ×${perf}` : "PERFEKT!", .6, {color:"#1f9d55"}); burst(t.x, 150, ["#ffcf4d", "#fff"], 14, 50, 40); } else { perf = 0; st.push({x:t.x + d / 2, w}); drops.push({x:x + Math.sign(d) * w / 2, w:Math.abs(d), y:0, v:0, r:0}); } dir = Math.random() < .5 ? -1 : 1; x = top().x - dir * span(); if(st.length === N + 1){ burst(80, 110, ["#ffcf4d", "#fff", "#ff7ac0"], 50, 80, 50); if(p.crate) arcEnd(true, top().w / 72, "PROST!"); else { note({x:80, y:62}, "GESCHAFFT! Jetzt zählt jede Lage extra!", 1.8, {color:"#1f9d55"}); top().w = Math.max(top().w, 44); } } else if(st.length > N + 1){ note({x:80, y:62}, "+25 Punkte", .6, {color:"#c98a10"}); if(st.length - 1 - N >= MAXX) arcEnd(true, 1, "WELTREKORD!", {extra:MAXX}); } };
   const layer = (g, x0, w, y, i) => { if(p.crate){ box(g, x0 - w / 2, y - LH + 1, w, LH - 1, 1.6, i % 2 ? "#3f8a4c" : "#c8323c", INK, 1); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x0 - w / 2 + 2, y - LH + 4, w - 4, 2); if(w > 30) txt(g, "CHANG", x0, y - 5, 6, "#fff", "center", {out:0}); return; } const n = Math.max(1, Math.round(w / 9)); for(let k = 0; k < n; k++){ const a = x0 - w / 2 + (k + .5) * w / n; seg(g, a, y - 1.6, a, y - 5, "#e6f4ff", 1); poly(g, [[a - 3.6, y - 12.6], [a + 3.6, y - 12.6], [a, y - 4.6]], "#ffe08a", "#fff", .8); } box(g, x0 - w / 2 - 1, y - 2, w + 2, 2.4, 1, "#e8bd4a", INK, .6); };
   return {
-    hd:true, label:"Absetzen", get st(){ return {x, tx:top().x, dir, v:spd(), n:st.length - 1}; }, drop, goal:() => `Lage ${Math.min(N, st.length)}/${N}`, onA(){ drop(); }, onDown(){ drop(); },
+    hd:true, label:"Absetzen", get st(){ return {x, tx:top().x, dir, v:spd(), n:st.length - 1}; }, drop, goal:() => st.length > N ? `Bonus-Lagen ${st.length - 1 - N} · +${(st.length - 1 - N) * 25} Punkte` : `Lage ${st.length}/${N}`, onA(){ drop(); }, onDown(){ drop(); },
     update(dt){ drops.forEach(d => { d.v += 300 * dt; d.y += d.v * dt; d.r += dt * 2; }); drops = drops.filter(d => d.y < 260); shake = Math.max(0, shake - dt * 2); if(this.over) return; if(!start){ start = T; x = 80 - span(); } x += dir * spd() * dt; const s = span(); if(x > top().x + s) dir = -1; if(x < top().x - s) dir = 1; camY += (Math.max(0, st.length - 4) * LH - camY) * Math.min(1, dt * 5); },
     render(){
       const g = ctx, B = 206; g.fillStyle = p.crate ? "#3a2e40" : "#3a2e58"; g.fillRect(0, 140, W, H); skylineHD(g, 150); g.save(); g.translate(Math.sin(T * 60) * shake * 3, camY); box(g, -10, B, 180, 80, 0, p.crate ? "#4a3a48" : "#5a3a7a", INK, 1.2); box(g, 26, B - 1, 108, 8, 3, "#ffcf4d", INK, 1.2); st.forEach((l, i) => layer(g, l.x, l.w, B - i * LH, i)); const y = B - st.length * LH; if(!this.over){ g.save(); g.globalAlpha = .18; g.fillStyle = "#fff"; g.fillRect(top().x - top().w / 2, y - 26, top().w, 26 + 12); g.restore(); layer(g, x, top().w, y - 5, st.length); } drops.forEach(d => { g.save(); g.translate(d.x, y + d.y); g.rotate(d.r); layer(g, 0, d.w, 7, 0); g.restore(); }); g.restore();
-      hdHeader(p.crate ? "Bierkisten-Turm" : "Champagner-Turm", `${Math.min(N, st.length)}/${N}`); if(save) txt(g, "♥ Rede in der Hinterhand", 80, 24, 7, "#ffb0c0"); drawNotes(); arcBanner();
+      hdHeader(p.crate ? "Bierkisten-Turm" : "Champagner-Turm", st.length > N ? `+${(st.length - 1 - N) * 25}` : `${st.length}/${N}`); if(save) txt(g, "♥ Rede in der Hinterhand", 80, 24, 7, "#ffb0c0"); drawNotes(); arcBanner();
     },
   };
 };
@@ -4612,8 +4618,7 @@ function startFinale(){
   const runG = G; setTimeout(() => { if(G === runG && finale) showResult(); }, 4200);
 }
 function computeEnding(){
-  const venue = G.flags.street ? 0 : 350;
-  const score = Math.max(0, Math.round(G.money / 2 + G.mood * 4 + G.wins * 35 - G.fails * 10 + venue - G.kater * 20 + (G.flags.wetGroom ? -30 : 0) + (G.flags.passLost ? -20 : 0)));
+  const score = Math.max(0, scoreParts().reduce((a, q) => a + q[1], 0));
   let title, line;
   if(score >= 1700){ title = "LEGENDÄRER JGA"; line = `${groomName()} wird noch bei der Silberhochzeit davon erzählen.`; }
   else if(score >= 1200){ title = "EIN JGA FÜR DIE GESCHICHTSBÜCHER"; line = "Ein paar Pannen, aber genau die machen die besten Geschichten."; }
@@ -4731,20 +4736,27 @@ function maybeOffer(t, res){
 /* arriving somewhere with an empty wallet */
 function brokeCheck(id){ if(!G || G.money > 0 || G.brokeAt === id || id === "biergarten") return; G.brokeAt = id; apply({mood:-8}, "Kasse leer: Heute gibt es nur Wasser und Toastbrot.", false); }
 
-/* ---- high scores, kept in this browser ---- */
-const SCORE_KEY = "jga_scores_v1"; let runScore = null, newEntry = null;
-function loadScores(){ try{ const l = JSON.parse(localStorage.getItem(SCORE_KEY) || "[]"); return Array.isArray(l) ? l.filter(e => e && BYID[e.p] && isFinite(e.s)) : []; }catch(_){ return []; } }
-function storeScore(e){ const l = loadScores(); l.push(e); l.sort((a, b) => b.s - a.s); try{ localStorage.setItem(SCORE_KEY, JSON.stringify(l.slice(0, 50))); return true; }catch(_){ return false; } }
-function fillScores(ul){
-  const l = loadScores().slice(0, 10); ul.innerHTML = ""; if(!l.length){ const li = document.createElement("li"); li.className = "hs-empty"; li.textContent = "Noch keine Einträge. Sei der Erste!"; ul.appendChild(li); return; }
+/* ---- high scores: always kept here, shared through the online list when SCORE_DB is set ---- */
+const SCORE_DB = "", SCORE_KEY = "jga_scores_v1"; let runScore = null, newEntry = null, online = null;
+const cleanScores = l => (Array.isArray(l) ? l : []).filter(e => e && BYID[e.p] && isFinite(e.s) && typeof e.n === "string").map(e => ({...e, n:e.n.slice(0, 14)})).sort((a, b) => b.s - a.s);
+function loadScores(){ try{ return cleanScores(JSON.parse(localStorage.getItem(SCORE_KEY) || "[]")); }catch(_){ return []; } }
+function writeScores(l){ try{ localStorage.setItem(SCORE_KEY, JSON.stringify(l.slice(0, 50))); return true; }catch(_){ return false; } }
+function storeScore(e){ return writeScores(cleanScores([...loadScores(), e])); }
+async function dbCall(path, opt = {}){ const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000); try{ return await fetch(SCORE_DB + path, {...opt, signal:ac.signal}); } finally { clearTimeout(t); } }
+async function sendScore(e){ const r = await dbCall(`/scores/${e.id}.json`, {method:"PUT", body:JSON.stringify({n:e.n, p:e.p, s:e.s, st:!!e.st, d:{".sv":"timestamp"}})}); if(!r.ok){ const c = await dbCall(`/scores/${e.id}.json`); if(!c.ok || !(await c.json())) throw new Error("send"); } writeScores(loadScores().map(q => q.id === e.id ? {...q, sent:1} : q)); }
+/* sends whatever is still waiting on this phone, then reads the shared list */
+async function syncScores(){ if(!SCORE_DB) return false; try{ for(const e of loadScores().filter(e => !e.sent)) await sendScore(e); const r = await dbCall('/scores.json?orderBy="s"&limitToLast=100'); if(!r.ok) throw new Error("read"); online = cleanScores(Object.entries(await r.json() || {}).map(([id, e]) => ({...e, id}))); return true; }catch(_){ online = null; return false; } }
+function drawScores(ul, l){
+  l = l.slice(0, 10); ul.innerHTML = ""; if(!l.length){ const li = document.createElement("li"); li.className = "hs-empty"; li.textContent = "Noch keine Einträge. Sei der Erste!"; ul.appendChild(li); return; }
   l.forEach((e, i) => { const li = document.createElement("li"); if(newEntry && e.id === newEntry) li.className = "new"; const mk = (tag, cls, tx) => { const n = document.createElement(tag); n.className = cls; if(tx !== undefined) n.textContent = tx; return n; }; const cn = mk("canvas", "hs-face"); cn.width = 24; cn.height = 24; const run = G; G = null; try{ drawFace(cn, BYID[e.p]); } finally { G = run; } const who = mk("div", "hs-who"); who.append(mk("b", "", e.n), mk("small", "", `als ${BYID[e.p].name} · ${e.st ? "Straßenbar" : "Sky Bar"}`)); li.append(mk("span", "hs-nr", i + 1), cn, who, mk("strong", "hs-pts", e.s)); ul.appendChild(li); });
 }
-function prepareScoreForm(score){
-  runScore = {s:score, p:G.pid, st:!!G.flags.street}; newEntry = null; const f = document.getElementById("hsForm"), inp = document.getElementById("hsName"); f.hidden = false; document.getElementById("hsMsg").textContent = ""; try{ inp.value = localStorage.getItem("jga_player") || ""; }catch(_){ inp.value = ""; } fillScores(document.getElementById("hsList"));
-}
-document.getElementById("hsForm").addEventListener("submit", ev => { ev.preventDefault(); if(!runScore) return; const inp = document.getElementById("hsName"), msg = document.getElementById("hsMsg"), n = inp.value.replace(/\s+/g, " ").trim().slice(0, 14); if(!n){ msg.textContent = "Bitte einen Namen eintragen."; inp.focus(); return; } newEntry = Date.now() + "-" + Math.random().toString(36).slice(2, 7); const ok = storeScore({id:newEntry, n, d:Date.now(), ...runScore}); if(!ok){ msg.textContent = "Speichern hat nicht geklappt. Ist der private Modus an?"; return; } runScore = null; try{ localStorage.setItem("jga_player", n); }catch(_){} inp.blur(); ev.target.hidden = true; const rank = loadScores().findIndex(e => e.id === newEntry) + 1; msg.textContent = rank ? `Eingetragen: Platz ${rank}!` : "Eingetragen."; fillScores(document.getElementById("hsList")); });
+async function fillScores(ul, note){ drawScores(ul, online || loadScores()); if(!SCORE_DB){ note.textContent = "Nur auf diesem Handy gespeichert."; return; } note.textContent = "Lade gemeinsame Liste …"; const ok = await syncScores(); drawScores(ul, ok ? online : loadScores()); note.textContent = ok ? "" : "Keine Verbindung: Das sind nur die Einträge von diesem Handy. Neue werden später nachgetragen."; }
+const hsId = i => document.getElementById(i);
+function prepareScoreForm(score){ runScore = {s:score, p:G.pid, st:!!G.flags.street}; newEntry = null; hsId("hsForm").hidden = false; hsId("hsMsg").textContent = ""; try{ hsId("hsName").value = localStorage.getItem("jga_player") || ""; }catch(_){ hsId("hsName").value = ""; } hsId("resPoints").innerHTML = scoreParts().filter(q => q[1]).map(([k, v]) => `<div><span>${k}</span><b>${v > 0 ? "+" : "−"}${Math.abs(v)}</b></div>`).join(""); fillScores(hsId("hsList"), hsId("hsNote")); }
+function scoreParts(){ const f = G.flags; return [[`Kasse (${G.money} €)`, Math.round(G.money / 2)], ["Laune", G.mood * 4], [`${G.wins} Spiele geschafft`, G.wins * 35], [`${G.fails} Spiele gepatzt`, -G.fails * 10], ["Sky Bar", f.street ? 0 : 400], [`${G.towerExtra || 0} Bonus-Lagen`, (G.towerExtra || 0) * 25], ["Kater", -G.kater * 20], ["Nasser Bräutigam", f.wetGroom ? -30 : 0], ["Pass verloren", f.passLost ? -20 : 0]]; }
+hsId("hsForm").addEventListener("submit", async ev => { ev.preventDefault(); if(!runScore) return; const inp = hsId("hsName"), msg = hsId("hsMsg"), n = inp.value.replace(/\s+/g, " ").trim().slice(0, 14); if(!n){ msg.textContent = "Bitte einen Namen eintragen."; inp.focus(); return; } const id = Date.now() + "-" + Math.random().toString(36).slice(2, 9), e = {id, n, d:Date.now(), ...runScore}; if(!storeScore(e) && !SCORE_DB){ msg.textContent = "Speichern hat nicht geklappt. Ist der private Modus an?"; return; } runScore = null; newEntry = id; try{ localStorage.setItem("jga_player", n); }catch(_){} inp.blur(); hsId("hsForm").hidden = true; msg.textContent = "Eingetragen!"; if(SCORE_DB && !loadScores().some(q => q.id === id)) await sendScore(e).catch(() => { msg.textContent = "Eintragen hat nicht geklappt. Prüf bitte deine Verbindung."; }); await fillScores(hsId("hsList"), hsId("hsNote")); const rank = (online || loadScores()).findIndex(q => q.id === id) + 1; if(rank && newEntry === id) msg.textContent = `Eingetragen: Platz ${rank}!`; });
 ["keydown", "keyup"].forEach(k => document.getElementById("hsName").addEventListener(k, e => e.stopPropagation()));
-document.getElementById("hsBtn").onclick = () => { newEntry = null; fillScores(document.getElementById("hsList2")); showScreen("scores"); };
+document.getElementById("hsBtn").onclick = () => { newEntry = null; fillScores(hsId("hsList2"), hsId("hsNote2")); showScreen("scores"); };
 document.getElementById("hsBack").onclick = () => showTitle();
 
 /* =====================================================================
