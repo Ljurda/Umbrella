@@ -196,7 +196,7 @@
   <div class="scr-in">
     <h1 class="logo">DIE SECHS<small>BANGKOK</small></h1>
     <p class="sub">Ein Junggesellenabschied.<br>Sechs Freunde. Zwei Städte.<br>Und jede Menge Konsequenzen.</p>
-    <p class="route"><b>München</b> Biergarten · S8 · Flughafen<br>✈<br><b>Bangkok</b> Khao San · Fluss · Sky Bar</p>
+    <p class="route"><b>9 Level</b> von München nach Bangkok</p>
     <button class="big" id="newBtn" type="button">Neues Spiel</button>
     <button class="ghost" id="contBtn" type="button" hidden>Weiter</button>
     <p class="keys">Handy: Joystick links, A rechts.<br>Tastatur: Pfeile/WASD + Leertaste (halten = kippen).</p>
@@ -695,7 +695,7 @@ function drawProst(t){
   if(t < 0.85) return;
   const k = Math.min(1, (t - 0.85) / 0.25);
   const size = portrait ? 16 : 24;
-  const y = Math.round(cy - 50 - (1 - k) * 10 + Math.sin((t - 0.85) * 8) * (t < 1.6 ? 2 : 0));
+  const y = Math.round(cy - (scene && scene.hd ? 96 : 50) - (1 - k) * 10 + Math.sin((t - 0.85) * 8) * (t < 1.6 ? 2 : 0));
   ctx.font = `${size * 1.3}px "Lilita One", system-ui`; ctx.textBaseline = "middle"; ctx.textAlign = "center";
   const txt = "PROST!";
   for(const [dx, dy] of [[-2,0],[2,0],[0,-2],[0,2],[3,3]]){ ctx.fillStyle = dx === 3 ? "#5a3a10" : "#1b1410"; ctx.fillText(txt, cx + dx, y + dy); }
@@ -2348,7 +2348,7 @@ SCENES.botschaft = () => {
   const desk = [80, 62];
   return {
     id:"botschaft", place:"DEUTSCHE BOTSCHAFT", paint:ART.botschaft,
-    intro:{kicker:"Level 8 · Montag, 10:00 · Sathorn Road", title:"Ohne Pass kein Rückflug",
+    intro:{kicker:"Montag, 10:00 · Sathorn Road", title:"Ohne Pass kein Rückflug",
       body:"Dein Pass ist mit dem Rucksack verschwunden, und ohne Pass geht am Mittwoch kein Flieger zurück. Also: Botschaft. Nummer 247. Formulare. Stempel. Deutsche Bürokratie, 9000 km von daheim."},
     spawn:[80, H - 16, 1, [0, 1]],
     exit:[80, H - 6, 14], exitLabel:"Raus in die Stadt",
@@ -2441,7 +2441,7 @@ SCENES.river = () => {
   let t0 = null, hits = 0, allow = 1, obs = [], spawnT = 0, scroll = 0, done = false, inv = 0, bx = 80;
   const s = {
     id:"river", place:"CHAO PHRAYA · FLUSS", mode:"dodge",
-    intro:{kicker:"Level 7 · Montag, 01:15 · Pier Tha Tien", title:"Longtail-Verfolgung!",
+    intro:{kicker:"Montag, 01:15 · Pier Tha Tien", title:"Longtail-Verfolgung!",
       body:`Da vorne! ${groomName()} sitzt mit Wildfremden in einem Longtail-Boot Richtung Wat Arun. Ihr springt ins nächste Boot. Steuer mit dem Joystick und weich Treibholz und Lotus-Inseln aus.`},
     spawn:[80, 200, 1], hidden:[], tasks:[],
     onEnter(){ const e = eff("chill"); allow = 1 + Math.round(frac(e) * 3); t0 = T + 0.6; },
@@ -2499,7 +2499,7 @@ SCENES.barhopping = () => {
     }});
   const s = {
     id:"barhopping", place:"BANGKOK · THONGLOR", paint:ART.thonglor,
-    intro:{kicker:"Level 9 · Montag, 21:30 · Thonglor", title:"Barhopping",
+    intro:{kicker:"Montag, 21:30 · Thonglor", title:"Barhopping",
       body:`Letzte Nacht war Chaos, heute wird gefeiert. Die Bar in Thonglor hat Karaoke, Beer Pong und ziemlich viele Leute, die auch Urlaub haben. ${groomName()} gibt die erste Runde aus, wenn ihr bestellt.`},
     spawn:[80, H - 14, 1, [0, 1]], bounds:[8, 52, W - 8, H - 4],
     exit:[80, H - 6, 12], exitLabel:"Weiterziehen",
@@ -2518,11 +2518,11 @@ SCENES.barhopping = () => {
           if(r.choice && r.choice.attr === "trink") r.ok ? apply({mood:8, money:-20}, "Whiskey-Bucket geteilt. Die Stimmung steigt.", true) : apply({mood:2, money:-20, kater:1}, "Der Bucket war stärker als du. Kater-Gefahr.", false);
           else r.ok ? apply({mood:4, money:-8}, "Zwei zum Preis von einem. Fabi wäre stolz.", true) : apply({mood:-2, money:-24}, "Kein Deal. Und der Barkeeper berechnet Touristenpreis.", false);
         }}),
-      personTask({id:"karaoke", bonus:true, label:"Karaoke mit den Jungs", verb:"Singen", pos:[stage[0], stage[1]], stand:[stage[0] + 10, stage[1] + 4], anim:"cheer",
+      personTask({id:"karaoke", label:"Karaoke mit den Jungs", verb:"Singen", pos:[stage[0], stage[1]], stand:[stage[0] + 10, stage[1] + 4], anim:"cheer",
         mg:{type:"arcade", kind:"rhythm", theme:"karaoke", title:"Karaoke", hint:"Tipp links oder rechts aufs Bild, wenn die Note im Kreis ist.", attr:"charme", tag:"flirt", notes:14, need:0.6,
           words:["Ich", "war", "noch", "nie-", "mals", "in", "Bang-", "kok", "oh", "oh", "oh", "Bang-", "kok", "!!!"], winText:"STANDING OVATION", loseText:"BUH!"},
         win:{mood:12}, winText:"Karaoke-Auftritt: Die halbe Bar singt mit.", lose:{mood:-4}, loseText:"Karaoke schief. Jemand filmt. Es wird im Gruppenchat landen."}),
-      personTask({id:"pong", bonus:true, label:"Beer Pong gegen Australier", verb:"Spielen", pos:[pong[0], pong[1] + 36], stand:[pong[0], pong[1] + 42],
+      personTask({id:"pong", label:"Beer Pong gegen Australier", verb:"Spielen", pos:[pong[0], pong[1] + 36], stand:[pong[0], pong[1] + 42],
         mg:{type:"arcade", kind:"aim", mode:"pong", title:"Beer Pong", hint:"Triff 3 Becher mit 5 Bällen. Joystick hält ruhig, A wirft.", attr:"trink", tag:"trinken", throws:5, need:3, winText:"SIEG!", loseText:"EXEN!"},
         win:{mood:8, money:30}, winText:"Beer Pong gewonnen: 30 € Wetteinsatz.", lose:{mood:-2, kater:1}, loseText:"Beer Pong verloren: Strafbecher. Kater kommt."}),
       ...persons.map(flirtTask),
@@ -2551,7 +2551,7 @@ SCENES.morgen = () => {
     onResult:() => { if(k === phoneAt){ found = true; apply({}, "Handy gefunden. 23 Nachrichten in der Gruppe.", true); note("player", "Da ist es!", 1.4); } else { G.wins--; note("player", "Nichts …", 1); s.tasks.find(t => t.id === "s_" + k).closed = true; } }});
   const s = {
     id:"morgen", place:"BANGKOK · DIENSTAGMORGEN", paint:ART.apartment,
-    intro:{kicker:"Level 10 · Dienstag, 09:10 · Ekkamai", title:"Der Morgen danach",
+    intro:{kicker:"Dienstag, 09:10 · Ekkamai", title:"Der Morgen danach",
       body:`Sonne im Gesicht, fremde Decke, Kaffeeduft. ${who.name} steht schon in der Küche. Dein Handy ist irgendwo, und die Jungs warten seit Stunden im Hotel.`},
     spawn:[60, 128, 1, [0, 1]], hidden:CAST.map(c => c.id).filter(id => id !== G.pid), bounds:[8, 44, W - 8, H - 4],
     exit:[80, H - 6, 12], exitLabel:"Tür",
@@ -2589,7 +2589,7 @@ SCENES.rooftop = () => {
   const problems = () => [G.flags.stain && "Chili-Flecken auf dem Hemd", G.flags.blueEye && "Veilchen", G.kater >= 3 && "starker Kater", G.flags.wetGroom && "nasser Bräutigam", G.mood < 20 && "miese Stimmung in der Gruppe", G.money < 20 && "kein Geld für den Mindestverzehr", G.flags.passLost && !G.flags.hasTempPass && null].filter(Boolean);
   const s = {
     id:"rooftop", place:"BANGKOK · SKY BAR 63", paint:ART.rooftop,
-    intro:{kicker:"Level 11 · Dienstag, 22:00 · 63. Stock", title:"Das große Finale",
+    intro:{kicker:"Dienstag, 22:00 · 63. Stock", title:"Das große Finale",
       body:`Die ganze Truppe ist wieder zusammen. Jetzt noch rein in die Sky Bar und auf ${groomName()} anstoßen. Aber an der Tür steht ein Türsteher mit Dresscode.`},
     spawn:[80, H - 10, 1, [0, 1]],
     exit:null, exitLabel:"",
@@ -2636,7 +2636,7 @@ SCENES.streetbar = () => {
   const barSpot = [80, 150];
   return {
     id:"streetbar", place:"BANGKOK · STRASSENBAR", paint:ART.streetbar,
-    intro:{kicker:"Level 11 · Dienstag, 22:40 · Gegenüber", title:"Plan B",
+    intro:{kicker:"Dienstag, 22:40 · Gegenüber", title:"Plan B",
       body:"Kein Rooftop, dafür Plastikhocker, Chang-Bier und Straßenmusik. Ehrlich gesagt: auch nicht schlecht."},
     spawn:[80, H - 16, 1, [0, 1]], exit:null, exitLabel:"",
     tasks:[
@@ -2912,9 +2912,9 @@ cv.addEventListener("pointerup", e => { if(arc && arc.onUp && !arc.over) arc.onU
 let bonusAll = false;
 function has(id){ return !!scene && scene.tasks.some(t => t.id === id); }
 function streamline(def){
-  const pool = (def.tasks || []).filter(t => !t.required && (t.bonus || def.hd) && !(t.id === "schlaf" && !G.kater)); if(!def.hd && !pool.length || bonusAll) return;
+  const pool = (def.tasks || []).filter(t => !t.required && !t.always && (t.bonus || def.hd) && !(t.id === "schlaf" && !G.kater)); if(!def.hd && !pool.length || bonusAll) return;
   G.bonus = G.bonus || {}; let id = G.bonus[def.id]; if(pool.length && !pool.some(t => t.id === id)){ let seen = {}; try{ seen = JSON.parse(localStorage.getItem("jga_bonus") || "{}"); }catch(_){} const last = seen[def.id], c = pool.filter(t => t.id !== last); id = (c.length ? pick(c) : pool[0]).id; G.bonus[def.id] = seen[def.id] = id; try{ localStorage.setItem("jga_bonus", JSON.stringify(seen)); }catch(_){} }
-  def.tasks = def.tasks.filter(t => t.required || !pool.includes(t) && !def.hd || t.id === id);
+  def.tasks = def.tasks.filter(t => t.required || t.always || !pool.includes(t) && !def.hd || t.id === id);
   if(def.hd){ const hid = def.hidden || [], rest = CAST.map(c => c.id).filter(i => i !== G.pid && !hid.includes(i)), mate = rest.filter(i => i !== G.groom).sort(() => Math.random() - .5).slice(0, 1); def.hidden = [...hid, ...rest.filter(i => i !== G.groom && !mate.includes(i))]; }
 }
 
@@ -4313,6 +4313,230 @@ ARC.muay = (p, e, f) => {
 };
 
 /* =====================================================================
+   LEVEL 7 – CHAO PHRAYA (v9): longtail chase POV + life ring throw, bonus: giant catfish
+   ===================================================================== */
+Object.assign(NPCS, {
+  kapitaen:{id:"npc", hair:"#c9c4bc", style:"neat", beard:"goatee", beardC:"#c9c4bc", top:"#2a9d8f", pants:"#3a3a4a", shoes:"#8a5530", skin:"#c99067"},
+  angler:{id:"npc", hair:"#1a1210", style:"short", beard:"none", top:"#8a7448", pants:"#3a3a4a", shoes:"#8a5530", skin:"#c99067", hat:"#d9b26a"},
+});
+function watArun(g, x, y, s){ g.save(); g.translate(x, y); g.scale(s, s); glow(g, 0, -26, 46, "rgba(255,200,110,.4)"); const pr = (dx, h, w) => { poly(g, [[dx - w, 0], [dx - w * .72, -h * .3], [dx - w * .4, -h * .42], [dx - w * .2, -h * .8], [dx, -h], [dx + w * .2, -h * .8], [dx + w * .4, -h * .42], [dx + w * .72, -h * .3], [dx + w, 0]], "#e8bd6a", INK, .8); [.1, .3, .5].forEach(k => seg(g, dx - w * (1 - k * 1.3), -h * k, dx + w * (1 - k * 1.3), -h * k, "rgba(120,70,30,.4)", .7)); }; pr(-22, 30, 8); pr(22, 30, 8); pr(0, 58, 15); box(g, -34, -3, 68, 5, 1, "#c99a4a", INK, .7); g.restore(); }
+function nightSky(g, h){ const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0f1030"); gr.addColorStop(1, "#4a3a6a"); g.fillStyle = gr; g.fillRect(-30, -20, W + 60, h + 22); ell(g, 134, 38, 7, 7, "#ffeec4"); glow(g, 134, 38, 20, "rgba(255,238,196,.3)"); }
+/* longtail boat seen from behind (or side when side=1), origin = waterline middle */
+function longtail(g, x, y, s, col, crew){ g.save(); g.translate(x, y); g.scale(s, s); ell(g, 0, 2, 20, 3.6, "rgba(200,220,255,.25)"); limb(g, 0, -6, 9, 1, "#8a93a2", 1.6); box(g, 6, -9, 6, 4, 1, "#c8323c", INK, .7); (crew || []).forEach(([c, dx, o]) => { g.save(); g.translate(dx, -20); g.scale(.62, .62); hdBust(g, c, o); g.restore(); }); poly(g, [[-15, -7], [15, -7], [10, 2], [-10, 2]], col, INK, 1.1); g.fillStyle = "#ffcf4d"; g.fillRect(-13.4, -6, 26.8, 1.4); g.restore(); }
+function paintPier(g){
+  nightSky(g, 84); watArun(g, 58, 84, 1); g.fillStyle = "#2c2850"; [[104, 14], [122, 9], [138, 16], [2, 10], [16, 14]].forEach(([x, h]) => g.fillRect(x, 84 - h, 14, h)); const gr = g.createLinearGradient(0, 84, 0, 150); gr.addColorStop(0, "#3a4a7a"); gr.addColorStop(1, "#1f2c56"); g.fillStyle = gr; g.fillRect(0, 84, W, 72); g.fillStyle = "rgba(255,200,110,.28)"; for(let i = 0; i < 7; i++) g.fillRect(48 + i % 2 * 6, 88 + i * 6, 20 - i, 1.6);
+  box(g, -4, 150, 168, 100, 0, "#7a5638", INK, 1.2); g.strokeStyle = "rgba(40,20,10,.35)"; g.lineWidth = .8; for(let y = 160; y < H; y += 10){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } [6, 154].forEach(x => { limb(g, x, 160, x, 138, "#5a3a22", 4); ell(g, x, 137, 2.6, 1.6, "#8a5a36", INK, .6); }); box(g, 56, 206, 48, 11, 2, "#2f6fae", INK, .9); txt(g, "PIER 8", 80, 212, 6.6, "#fff", "center", {out:0});
+}
+SCENES.river = () => {
+  const boat = [104, 156]; return {
+    id:"river", hd:true, place:"LEVEL 7 · CHAO PHRAYA", paintHD:paintPier, hidden:[G.groom], spawn:[80, 224, 1, [0, 1]], bounds:[14, 162, 146, 234], exit:null, exitLabel:"", spots:[[52, 196, "phone", 1], [120, 206, "idle", -1]],
+    intro:{kicker:"Level 7 · Montag, 01:15 · Pier 8", title:"Longtail-Jagd", body:`${groomName()} rauscht im Longtail-Boot Richtung Wat Arun davon. Hol ihn ein und wirf ihm den Rettungsring zu!`},
+    goalText:() => "Ziel: Ins Boot, hinterher!",
+    tasks:[
+      personTask({id:"boot", label:`${groomName()} hinterherjagen`, verb:"Ablegen", required:true, pos:[boat[0] - 4, boat[1] + 12], stand:[boat[0] - 6, boat[1] + 14],
+        mg:{type:"arcade", kind:"boot", title:"Longtail-Jagd", hint:"Lenk mit Joystick oder Finger. A halten gibt Vollgas, aber der Motor darf nicht überhitzen. Über Wellen springst du!", attr:"chill"},
+        onResult:r => { if(r.ok) apply({mood:15}, `${groomName()} mit dem Rettungsring eingefangen. Er wollte nur „kurz die Tempel sehen“.`, true); else apply({mood:-5, money:-60, flag:{wetGroom:true}}, `${groomName()} springt übermütig in den Fluss und schwimmt zu euch. Klitschnass, 60 € für den Bootsmann.`, false); setTimeout(() => leaveScene(), 1100); }}),
+      personTask({id:"angeln", label:"Riesenwels angeln", verb:"Angeln", pos:[34, 172], stand:[34, 174],
+        mg:{type:"arcade", kind:"angeln", title:"Der Riesenwels", hint:"Tipp, wenn der Schwimmer abtaucht. Dann halten zum Kurbeln, und loslassen, bevor die Schnur reißt.", attr:"kraft"},
+        win:{mood:9, money:50}, winText:"Einen Riesenwels gelandet und wieder freigelassen. 50 € Wette gewonnen.", winSay:"Was für ein Brocken!", lose:{mood:-2, money:-10}, loseText:"Der Wels hat gewonnen: 10 € für die Angelschnur."}),
+    ],
+    props(){ return [{y:boat[1] - 8, draw:() => { const y = boat[1] - 6 + Math.sin(T * 1.8); poly(ctx, [[60, y - 10], [142, y - 10], [152, y - 20], [138, y], [70, y]], "#c8323c", INK, 1.2); ctx.fillStyle = "#ffcf4d"; ctx.fillRect(66, y - 9, 74, 1.6); ell(ctx, 148, y - 17, 2, 3, "#5fe39b", INK, .6); ctx.save(); ctx.beginPath(); ctx.rect(60, y - 60, 90, 50); ctx.clip(); drawCharHD(NPCS.kapitaen, 122, y + 1, {face:-1, frame:1, pose:"wave", look:-.4}); ctx.restore(); }}, ...(has("angeln") ? [{y:162, draw:() => { drawCharHD(NPCS.angler, 20, 163, {face:1, frame:1, pose:"front", look:.4}); limb(ctx, 27, 150, 46, 128, "#8a5530", 1.2); seg(ctx, 46, 128, 50, 142, "#fff", .5); }}] : [])]; },
+    fxTop(){ const g = ctx, vg = g.createRadialGradient(80, 140, 80, 80, 140, 185); vg.addColorStop(0, "rgba(10,8,34,0)"); vg.addColorStop(1, "rgba(10,8,34,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
+  };
+};
+ARC.boot = (p, e, f) => {
+  const F = 112, HY = 84, CAM = 2, TIME = 45 + f * 10, GAP = 105, THROWS = f > .5 ? 5 : 4; let z = 0, x = 0, vx = 0, v = 0, gap = GAP, heat = 0, stall = 0, air = -9, inv = 0, start = 0, sp = 26, obs = [], tapX = null, ph = 0, pt = 0, shake = 0, aim = 80, pow = 0, chg = false, thr = null, left = THROWS, first = true; const gx = () => 80 + Math.sin((T - pt) * 1.25) * 44, gd = () => .56 + Math.sin((T - pt) * .8 + 1) * .2, gb = () => Math.sin(z * .021) * 2.2, tolX = 12 + f * 5, tolP = .12 + f * .06;
+  const throwRing = () => { left--; thr = {t:T, x:aim, p:pow, x0:80}; pow = 0; };
+  return {
+    hd:true, get label(){ return ph ? "Halten" : "Vollgas"; }, get st(){ return {ph, x, obs, z, v, heat, gx:gx(), gd:gd(), pow, thr:!!thr, tolX, tolP, stall:T < stall, vel:Math.cos((T - pt) * 1.25) * 55, dvel:Math.cos((T - pt) * .8 + 1) * .16}; }, setAim(a){ aim = a; }, charge(c){ if(c) chg = true; else if(chg){ chg = false; throwRing(); } }, goal:() => ph ? `Rettungsring werfen · noch ${left}` : `Abstand ${Math.max(0, Math.round(gap))} m · ${start ? Math.max(0, Math.ceil(TIME - (T - start))) : Math.round(TIME)} s`, onA(){}, onDown(a){ tapX = a; if(ph) aim = clamp(a, 14, 146); }, onMove(a){ if(cvHeld){ tapX = a; if(ph) aim = clamp(a, 14, 146); } }, onUp(){ tapX = null; },
+    update(dt){
+      if(this.over) return; if(!start) start = T; let [jx] = inputVec(); shake = Math.max(0, shake - dt * 2.5);
+      if(ph){ z += 12 * dt; aim = clamp(aim + jx * 90 * dt, 14, 146); const h = aHeld || cvHeld; if(!h) first = false; if(!thr && T > pt + .9){ if(h && first === false){ chg = true; } if(chg) pow = (pow + dt * .85) % 1.0001; if(chg && !h && !this.bot){ chg = false; throwRing(); } }
+        if(thr && T > thr.t + .75 && !thr.r){ const ok = Math.abs(thr.x - gx()) < tolX && Math.abs(thr.p - gd()) < tolP; thr.r = ok ? 1 : 2; if(ok){ burst(gx(), 118, ["#ffcf4d", "#fff"], 22, 50, 40); arcEnd(true, left / THROWS, "EINGEFANGEN!"); } else { note({x:80, y:88}, thr.p > gd() + tolP ? "Zu weit!" : thr.p < gd() - tolP ? "Zu kurz!" : "Daneben!", .8, {color:"#d64545"}); burst(thr.x, 126, ["#bfe0ff", "#fff"], 10, 30, 60); } } if(thr && thr.r === 2 && T > thr.t + 1.4){ thr = null; first = true; if(left <= 0) arcEnd(false, .5, "PLATSCH!"); } return; }
+      if(tapX !== null && !jx) jx = clamp((tapX - 80) / 40, -1, 1); const gas = aHeld && T > stall; heat = clamp(heat + (gas ? .3 - f * .05 : -.26) * dt, 0, 1); if(heat >= 1){ heat = .7; stall = T + 2.2; note({x:80, y:120}, "Motor überhitzt!", 1.4, {color:"#d64545"}); } const vm = T < stall ? 11 : gas ? 21 : 17.6; v += (v < vm ? 8 : -6) * dt; z += v * dt; vx += (jx * 6.4 - vx) * Math.min(1, dt * 3.4); x = clamp(x + vx * dt, -4.6, 4.6); gap -= (v - 14.4) * dt; gap = Math.min(gap, 150);
+      sp -= v * dt; if(sp <= 0){ sp = rand(15, 22); const l = pick([-3, -1, 1, 3]), k = pick(["log", "lotus", "log", "welle", "kahn"]); obs.push({z:z + 78, x:k === "kahn" ? pick([-2.8, 2.8]) : l + rand(-.5, .5), k}); if(k !== "kahn" && Math.random() < .45) obs.push({z:z + 82, x:clamp(-l + rand(-1, 1), -4, 4), k:pick(["log", "lotus"])}); }
+      obs.forEach(o => { const d = o.z - z, w = {log:1.2, lotus:1.1, kahn:2.1, welle:2}[o.k]; if(!o.h && d < 1.4 && d > -.8 && Math.abs(o.x - x) < w + .5){ if(o.k === "welle"){ o.h = 1; air = T; v += 3; note({x:80, y:108}, "HUIII!", .7, {color:"#1f9d55"}); } else if(T > air + .85 && T > inv){ o.h = 1; inv = T + 1.2; v *= .25; shake = 1; burst(80, 170, ["#fff", "#7cc0ec"], 20, 70, 70); note({x:80, y:108}, {log:"KRACKS!", lotus:"Blub.", kahn:"RUMMS!"}[o.k], .8); } } }); obs = obs.filter(o => o.z > z - 3); if(gap <= 0){ ph = 1; pt = T; first = true; tapX = null; note({x:80, y:88}, "Gleichauf! Wirf den Ring!", 1.6); } else if(T - start > TIME) arcEnd(false, 1 - gap / GAP, "ABGEHÄNGT!");
+    },
+    render(){
+      const g = ctx, jump = ph ? 0 : clamp(1 - Math.abs((T - air) / .85 * 2 - 1), 0, 1), hy = HY + jump * 10, P = (X, Yy, d) => { const k = F / Math.max(.5, d); return [80 + (X - x) * k, hy + (CAM + jump * 1.4 - Yy) * k, k]; }; g.save(); g.translate(80 + Math.sin(T * 60) * shake * 2, 120 + Math.sin(T * 3) * 1.4); g.rotate(-vx * .008 + Math.sin(T * 1.6) * .008); g.scale(1.07, 1.07); g.translate(-80, -120); nightSky(g, hy); g.fillStyle = "#28244c"; for(let i = 0; i < 12; i++){ const h = 7 + i * 29 % 17; g.fillRect(-20 + i * 18 - x * 1.4, hy - h, 13, h + 1); } watArun(g, 80 - x * 1.8, hy + .5, .62 + clamp(1 - gap / GAP, 0, 1) * .3);
+      const N = 30, D = i => 1 + Math.pow(i / N, 1.9) * 76; for(let i = N - 1; i >= 0; i--){ const a = Math.floor((z + D(i)) / 5) % 2, y0 = P(0, 0, D(i))[1], y1 = P(0, 0, D(i + 1))[1]; g.fillStyle = a ? "#2c3f74" : "#273868"; g.fillRect(-40, y1, W + 80, y0 - y1 + 1.2); } g.fillStyle = "rgba(255,205,120,.1)"; poly(g, [[70 - x * 1.8, hy + 2], [90 - x * 1.8, hy + 2], [120 - x * 1.8, 250], [40 - x * 1.8, 250]], "rgba(255,205,120,.1)");
+      const it = obs.filter(o => o.z - z > .9 && o.z - z < 76).map(o => [o.z - z, () => { const [X, Y, k] = P(o.x, 0, o.z - z), u = k / 14; g.save(); g.translate(X, Y); g.scale(u, u); g.globalAlpha = clamp((76 - o.z + z) / 12, 0, 1); if(o.k === "log"){ ell(g, 0, 1, 19, 3, "rgba(190,220,255,.3)"); limb(g, -14, -3, 14, -3, "#8a5a36", 7); ell(g, 14, -3, 3, 3.6, "#d9a86a", INK, .8); limb(g, -4, -5, -8, -11, "#8a5a36", 2.4); } if(o.k === "lotus"){ [-9, 8, 0].forEach((dx, i) => ell(g, dx, 0 + i, 9, 3, "#4f9a5a", INK, .8)); [-5, 0, 5].forEach(a => poly(g, [[a - 3, -1], [a * 1.7, -12], [a + 3, -1]], "#ff9ac8", INK, .8)); } if(o.k === "welle"){ g.beginPath(); g.moveTo(-26, 2); g.quadraticCurveTo(0, -16, 26, 2); g.closePath(); g.fillStyle = "#7ce0ff"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); txt(g, "▲", 0, -3, 8, "#1f4a7a", "center", {out:0}); } if(o.k === "kahn"){ poly(g, [[-29, -14], [29, -14], [24, 2], [-24, 2]], "#5a3a2a", INK, 1.4); poly(g, [[-22, -14], [0, -30], [22, -14]], "#caa45a", INK, 1.2); ell(g, 0, -18, 3, 3, "#ffcf4d"); glow(g, 0, -18, 14, "rgba(255,200,90,.5)"); } g.restore(); }]); const crew = [[NPCS.angler, -7, {look:.3}], [BYID[G.groom], 5, {sash:true, mood:"open", look:-.2}]];
+      if(!ph){ const d = 10 + clamp(gap, 0, 150) * .19; it.push([d, () => { const [X, Y, k] = P(gb(), 0, d); longtail(g, X, Y, k / 10.5, "#2a9d8f", crew); }]); } it.sort((a, b) => b[0] - a[0]).forEach(q => q[1]()); if(ph){ const s = lerp(2.3, 1.35, gd()); longtail(g, gx(), lerp(168, 112, gd()), s, "#2a9d8f", crew); } g.restore();
+      // own bow
+      const by = Math.sin(T * 3) * 1.5 + jump * -6; g.save(); g.translate(80, 0); g.rotate(vx * .012); g.translate(-80, by); poly(g, [[26, 262], [68, 190], [80, 172], [92, 190], [134, 262]], "#a5432f", INK, 2); poly(g, [[44, 262], [73, 198], [80, 188], [87, 198], [116, 262]], "#7a5638", INK, 1.2); limb(g, 80, 190, 80, 166, "#c8323c", 5); [["#5fe39b", 170], ["#ffcf4d", 175], ["#ff7ac0", 180]].forEach(([c, y]) => box(g, 75, y, 10, 4, 2, c, INK, .8)); g.restore();
+      if(ph){ if(!thr){ g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(80, 196); g.lineTo(aim, 128); g.stroke(); g.setLineDash([]); ell(g, aim, 126, 7, 3.4, "rgba(255,255,255,.12)", "#fff", 1.2); } const bx = 148, bh = 92, y0 = 206; box(g, bx - 5, y0 - bh, 10, bh, 5, "rgba(16,10,34,.8)", "#fff6e2", 1); const zy = v => y0 - 2 - v * (bh - 4); box(g, bx - 4, zy(gd() + tolP), 8, tolP * 2 * (bh - 4), 3, "#4fd18b"); seg(g, bx - 8, zy(thr ? thr.p : pow), bx + 6, zy(thr ? thr.p : pow), "#ffcf4d", 3); const q = thr ? clamp((T - thr.t) / .75, 0, 1) : 0, rx = thr ? lerp(80, thr.x, q) : 80, ry = thr ? lerp(204, lerp(160, 104, thr.p), q) - Math.sin(q * Math.PI) * 42 : 212, rs = lerp(1.5, .8, q); if(!(thr && thr.r === 2)){ if(thr) seg(g, 80, 214, rx, ry, "#fff", .9); g.save(); g.translate(rx, ry); g.scale(rs, rs); ell(g, 0, 0, 11, 6, "#fff", INK, 1); [0, 1, 2, 3].forEach(i => { g.beginPath(); g.ellipse(0, 0, 9, 4.6, 0, i * Math.PI / 2 + T, i * Math.PI / 2 + .7 + T); g.strokeStyle = "#ff5a3a"; g.lineWidth = 3; g.stroke(); }); ell(g, 0, 0, 5.4, 2.6, "#223366", INK, .8); g.restore(); } for(let i = 0; i < left; i++) ell(g, 10 + i * 10, 26, 3.6, 3.6, "#ff5a3a", "#fff", 1.4); }
+      else { box(g, 10, 224, 140, 7, 3.5, "rgba(16,10,34,.8)", "#fff6e2", .8); box(g, 11, 225, Math.max(4, 138 * clamp(1 - gap / GAP, 0, 1)), 5, 2.5, "#ffcf4d"); gauge(9, 128, 9, 60, heat, T < stall ? "#ff4338" : heat > .7 ? "#ff9a3a" : "#5fe39b", "Motor", .25); }
+      hdHeader("Longtail-Jagd", ph ? "" : start ? `${Math.max(0, Math.ceil(TIME - (T - start)))} s` : ""); drawNotes(); arcBanner();
+    },
+  };
+};
+ARC.angeln = (p, e, f) => {
+  let ph = 0, t0 = 0, bite = 0, dist = 1, ten = .35, pull = 0, pn = 0, slack = 0, fakes = 0, start = 0, jumpT = -9; const strike = () => { if(ph === 0 && T > t0 + .6){ if(T > bite && T < bite + 1){ ph = 1; t0 = T; note({x:80, y:92}, "ANBISS!", 1, {color:"#1f9d55"}); } else { fakes++; note({x:80, y:92}, "Zu früh!", .7, {color:"#d64545"}); bite = T + rand(1.6, 3.4); if(fakes >= 3) arcEnd(false, 0, "KÖDER WEG!"); } } };
+  return {
+    hd:true, get label(){ return ph ? "Kurbeln" : "Anschlag"; }, get st(){ return {ph, bite, ten, dist, pull}; }, strike, goal:() => ph ? `Noch ${Math.ceil(dist * 30)} m` : "Warte auf den Biss …", onA(){ strike(); }, onDown(){ strike(); },
+    update(dt){
+      if(this.over) return; if(!start){ start = t0 = T; bite = T + rand(2, 4); } if(ph === 0){ if(T > bite + 1){ bite = T + rand(1.5, 3.2); fakes++; note({x:80, y:92}, "Verpasst!", .7, {color:"#d64545"}); if(fakes >= 3) arcEnd(false, 0, "KÖDER WEG!"); } return; }
+      const h = (aHeld || cvHeld) && T > t0 + .35; if(T > pn){ pull = pull > .5 ? 0 : 1; pn = T + (pull ? rand(.8, 1.5) : rand(1.1, 2)); if(pull) jumpT = T; } ten = clamp(ten + ((h ? .34 : -.55) + pull * (h ? .62 : .3)) * lerp(1.15, .85, f) * dt, 0, 1.05); if(h && ten > .2) dist -= (pull ? .035 : .1) * dt * (1 + f * .3); if(pull && !h) dist = Math.min(1, dist + .025 * dt); slack = ten < .08 ? slack + dt : 0; if(ten >= 1) arcEnd(false, 1 - dist, "SCHNUR GERISSEN!"); else if(slack > 1.8) arcEnd(false, 1 - dist, "ENTWISCHT!"); else if(dist <= 0) arcEnd(true, 1, "WAS FÜR EIN WELS!");
+    },
+    render(){
+      const g = ctx, h = (aHeld || cvHeld) && ph; nightSky(g, 92); watArun(g, 48, 92, .8); const gr = g.createLinearGradient(0, 90, 0, H); gr.addColorStop(0, "#3a4a7a"); gr.addColorStop(1, "#172348"); g.fillStyle = gr; g.fillRect(0, 91, W, H); for(let i = 0; i < 9; i++) seg(g, (i * 41 + T * 5) % 180 - 20, 100 + i * 12, (i * 41 + T * 5) % 180, 100 + i * 12, "rgba(190,215,255,.18)", 1.2);
+      const k = 1 - dist, fx = 80 + (ph ? Math.sin(T * 1.4) * 30 * (.4 + dist * .6) : 0), fy = ph ? lerp(112, 178, k) : 128, dip = ph === 0 && T > bite && T < bite + 1; const bend = ph ? ten * 26 : dip ? 12 : 3, tip = [96 - bend * .5, 84 + bend]; if(!ph){ const by = fy + Math.sin(T * 3) * 1.2 + (dip ? 7 : 0); ell(g, fx, fy + 3, 9 + (dip ? 5 : 0), 2.6, "rgba(200,225,255,.2)", "rgba(220,235,255,.5)", .8); g.save(); g.beginPath(); g.rect(0, 0, W, fy + 3); g.clip(); ell(g, fx, by, 4, 5, "#fff", INK, 1); g.beginPath(); g.arc(fx, by, 4, Math.PI, 0); g.fillStyle = "#ff4338"; g.fill(); g.restore(); seg(g, tip[0], tip[1], fx, by - 5, "rgba(255,255,255,.7)", .7); if(dip) txt(g, "JETZT!", 80, 158, 18, "#ffcf4d"); }
+      else { const jp = clamp(1 - Math.abs((T - jumpT) / .6 * 2 - 1), 0, 1), s = lerp(.7, 1.7, k), y = fy - jp * 12; ell(g, fx, fy + 4, 24 * s, 5 * s, "rgba(200,225,255,.22)"); g.save(); g.translate(fx, y); g.scale(s, s); g.save(); g.beginPath(); g.rect(-40, -40, 80, 44 + jp * 7); g.clip(); g.rotate(Math.sin(T * 9) * .06 * (1 + pull)); g.beginPath(); g.moveTo(-22, 3); g.bezierCurveTo(-14, -14, 12, -12, 17, 0); g.bezierCurveTo(12, 10, -12, 10, -22, 3); g.fillStyle = "#6a7a8c"; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); poly(g, [[-20, 3], [-31, -6], [-29, 9]], "#5a6a7c", INK, 1); ell(g, 9, -4, 2, 2, "#fff", INK, .7); ell(g, 9.4, -4, .9, .9, INK); [-1, 1].forEach(d => { g.beginPath(); g.moveTo(15, 1 + d); g.quadraticCurveTo(24, -2 + d * 5, 25, 3 + d * 6); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); }); g.restore(); g.restore(); seg(g, tip[0], tip[1], fx + 14 * s, y, ten > .8 ? "#ff7a6e" : "rgba(255,255,255,.8)", .8); }
+      g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(124, 236); g.quadraticCurveTo(122 - bend * .2, 140, tip[0], tip[1]); g.stroke(); g.strokeStyle = "#a5683a"; g.lineWidth = 3.6; g.stroke(); const slv = BYID[G.pid].id === "luca" ? "#eebd98" : BYID[G.pid].top; limb(g, 150, 262, 126, 222, slv, 16); ell(g, 124, 214, 9, 8, "#eebd98", INK, 1.4); ell(g, 110, 206, 9, 9, "#c9ced4", INK, 1.4); const a = h ? T * 14 : 0; seg(g, 110, 206, 110 + Math.cos(a) * 10, 206 + Math.sin(a) * 10, INK, 2.4); ell(g, 110 + Math.cos(a) * 10, 206 + Math.sin(a) * 10, 3, 3, "#c8323c", INK, .9); limb(g, 60, 262, 102 + Math.cos(a) * 9, 210 + Math.sin(a) * 9, slv, 13);
+      if(ph){ gauge(12, 108, 11, 82, ten, ten > .8 ? "#ff4338" : ten > .6 ? "#ff9a3a" : "#5fe39b", "Schnur", .2); if(pull) txt(g, "Er zieht!", 80, 70, 12, "#ff9a7a"); box(g, 30, 24, 100, 6, 3, "rgba(255,255,255,.15)", INK, .8); box(g, 30, 24, Math.max(3, 100 * k), 6, 3, "#ffcf4d"); } else for(let i = 0; i < 3; i++) ell(g, 12 + i * 10, 26, 3.4, 3.4, i < 3 - fakes ? "#ff8aa0" : "rgba(255,255,255,.2)", INK, .7); hdHeader("Der Riesenwels", ""); drawNotes(); arcBanner();
+    },
+  };
+};
+
+/* =====================================================================
+   LEVEL 8 – THONGLOR (v9): bar round memory, flirting by listening, beer pong; embassy + morning after as short cards
+   ===================================================================== */
+const FLIRTS = {
+  Maja:{c:{hair:"#e8c66a", long:true, style:"short", beard:"none", top:"#2f8a52", pants:"#2f8a52", shoes:"#fff", skin:"#f1c6a5"}, from:"Göteborg", t:[
+    ["Hej, ich bin Maja. Drei Monate unterwegs, morgen geht's weiter nach Laos.", ["Drei Monate! Was hat dich am meisten überrascht?", 2], ["Laos, ist das ein Club?", 0], ["Ich kann zwölf Maß auf einmal tragen.", -1]],
+    ["Ein Nachtzug. Kein WLAN, nur Fenster und Mangos.", ["Klingt, als hättest du genau das gebraucht.", 2], ["Ohne WLAN würde ich sterben.", 0], ["Fliegen ist aber schneller.", -1]],
+    ["Und ihr? Warum trägt der da hinten einen Schleier?", ["Er heiratet. Wir üben noch, ihn nicht zu verlieren.", 2], ["Lange Geschichte.", 0], ["Den kenn ich nicht.", -1]],
+    ["Zu Hause spiele ich Bass in einer ziemlich schlechten Band.", ["Wie heißt ihr? Das will ich hören.", 2], ["Cool.", 0], ["Bass hört man doch eh nicht.", -1]],
+    ["Gut zugehört? Wo fahre ich morgen hin?", ["Nach Laos. Ich bin jetzt schon neidisch.", 2], ["Nach Vietnam, oder?", -1], ["Zurück nach Göteborg?", -1]]]},
+  Ploy:{c:{hair:"#1a1210", long:true, style:"neat", beard:"none", top:"#c8323c", pants:"#c8323c", shoes:"#111", skin:"#d9a17a"}, from:"Bangkok", t:[
+    ["Ich bin Ploy. Ich gestalte Plakate für Bars wie die hier. Und ihr seid … laut.", ["Stimmt, sorry. Ist eins von den Plakaten von dir?", 2], ["Warte, bis wir singen.", 0], ["Wir haben halt Urlaub.", -1]],
+    ["Das rote an der Tür. Drei Wochen Arbeit, und alle stellen ihr Bier davor.", ["Ich räum die Flaschen weg. Das muss man sehen.", 2], ["Rot ist eine schöne Farbe.", 0], ["Drei Wochen für ein Plakat?", -1]],
+    ["Was habt ihr von der Stadt gesehen, außer Bars?", ["Wat Arun bei Nacht. Wo gehst du gern hin?", 2], ["Die Khao San Road.", 0], ["Wieso, was gibt's denn noch?", -1]],
+    ["Auf den Markt in Talat Noi. Beste Entensuppe der Stadt.", ["Verrätst du mir, welcher Stand?", 2], ["Suppe bei 34 Grad?", 0], ["Ich nehm lieber Schnitzel.", -1]],
+    ["Kleiner Test: Welche Farbe hat mein Plakat?", ["Rot. Hängt an der Tür, jetzt ohne Flaschen.", 2], ["Blau?", -1], ["Äh … bunt?", -1]]]},
+  Lena:{c:{hair:"#b4441e", long:true, style:"short", beard:"none", top:"#3b5285", pants:"#3b5285", shoes:"#fff", skin:"#f1c6a5"}, from:"Hamburg", t:[
+    ["Lena, aus Hamburg. Erster Urlaub nach einem Jahr Nachtschichten in der Klinik.", ["Und, was machst du mit so viel Tageslicht?", 2], ["Hamburg. Da regnet's doch immer.", 0], ["Nachtschicht kenn ich, vom Feiern.", -1]],
+    ["Schlafen. Und heute war ich beim Muay Thai. Mir tut alles weh.", ["Respekt! Gehst du trotzdem noch mal hin?", 2], ["Dann setz dich doch.", 0], ["Ich hätte den Trainer besiegt.", -1]],
+    ["Ich mag Leute, die geradeheraus sind. Also: Warum redest du mit mir?", ["Weil du gelacht hast, als mein Kumpel vom Hocker fiel.", 2], ["Weiß ich auch nicht genau.", 0], ["Die Jungs haben gewettet.", -1]],
+    ["Mein Bruder heiratet im Mai, und ich muss die Rede halten. Horror.", ["Fang mit einer Panne an. Das liebt jeder.", 2], ["Viel Glück.", 0], ["Reden sind doch einfach.", -1]],
+    ["Na, aufgepasst? Wer heiratet im Mai?", ["Dein Bruder. Und du hältst die Rede.", 2], ["Du?!", -1], ["Deine Schwester?", -1]]]},
+};
+const DRINKS = [["Chang", g => { box(g, -4, -6, 8, 14, 2, "#3f8a4c", INK, .9); box(g, -1.8, -11, 3.6, 6, 1, "#3f8a4c", INK, .8); box(g, -4, -1, 8, 5, 0, "#fff6e2"); }], ["Mojito", g => { poly(g, [[-6, -8], [6, -8], [4.6, 8], [-4.6, 8]], "#d5f5dc", INK, .9); [[-2, 0], [2, 3], [1, -4]].forEach(([a, b]) => ell(g, a, b, 2, 1.4, "#3f9a4c")); seg(g, 2, 4, 5, -12, "#ff7ac0", 1.4); }], ["Cola", g => { poly(g, [[-6, -8], [6, -8], [4.6, 8], [-4.6, 8]], "#5a2a1a", INK, .9); box(g, -3, -6, 4, 4, 1, "rgba(255,255,255,.6)"); }], ["Kokos", g => { ell(g, 0, 1, 8, 7.4, "#7a4a26", INK, .9); ell(g, 0, -4, 5.4, 2.6, "#fff", INK, .7); seg(g, 1, -4, 5, -12, "#5fe39b", 1.4); }], ["Shot", g => { poly(g, [[-5, -3], [5, -3], [3.6, 8], [-3.6, 8]], "#ffcf4d", INK, .9); }], ["Mai Tai", g => { poly(g, [[-8, -7], [8, -7], [0, 3]], "#ff7a3a", INK, .9); seg(g, 0, 3, 0, 8, INK, 1.4); seg(g, -4, 8.4, 4, 8.4, INK, 1.6); poly(g, [[2, -8], [10, -9], [6, -14]], "#ff7ac0", INK, .6); }]];
+function paintThong(g){
+  let gr = g.createLinearGradient(0, 0, 0, 92); gr.addColorStop(0, "#2a1838"); gr.addColorStop(1, "#4a2a4a"); g.fillStyle = gr; g.fillRect(0, 0, W, 94); gr = g.createLinearGradient(0, 92, 0, H); gr.addColorStop(0, "#6a4238"); gr.addColorStop(1, "#4a2c30"); g.fillStyle = gr; g.fillRect(0, 92, W, H - 92); g.strokeStyle = "rgba(30,10,14,.3)"; g.lineWidth = .7; for(let y = 104; y < H; y += 13){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  box(g, 40, 30, 80, 34, 3, "#3a2030", INK, 1); [44, 58].forEach((y, r) => { box(g, 44, y, 72, 2, .6, "#a5683a", INK, .5); for(let i = 0; i < 9; i++) box(g, 47 + i * 7.6, y - 8, 4, 8, 1, ["#5fae72", "#e0a02e", "#7cc0ec", "#c8323c"][(i + r) % 4], INK, .5); }); neonHD(g, 48, 12, 64, "THONGLOR 12", "#ff7ac0"); box(g, 132, 44, 16, 24, 1, "#c8323c", INK, .8); ell(g, 140, 54, 4, 4, "#ffcf4d"); seg(g, 136, 62, 144, 62, "#fff", 1);
+  glow(g, 80, 90, 70, "rgba(255,170,90,.3)");
+}
+SCENES.barhopping = () => {
+  const nm = pick(Object.keys(FLIRTS)), F0 = FLIRTS[nm], seat = [34, 164], pg = [128, 172]; let ordered = false, gone = false; const s = {
+    id:"barhopping", hd:true, place:"LEVEL 8 · BAR IN THONGLOR", paintHD:paintThong, spawn:[80, 218, 1, [0, 1]], bounds:[12, 112, 148, 230], exit:[80, 232, 13], exitLabel:"Weiter", exitCond:() => ordered, spots:[[100, 128, "drink", -1], [62, 134, "talk", 1], [98, 196, "phone", 1]],
+    intro:{kicker:"Level 8 · Montag, 21:30 · Thonglor", title:"Die Bar-Nacht", body:`${groomName()} ist wieder da, also wird gefeiert. Hol die erste Runde. Und da sitzt noch jemand, der nett rüberschaut …`},
+    goalText:() => !ordered ? "Ziel: Runde an der Bar holen" : G.flags.flirted ? "Ziel: Weiterziehen (unten)" : `Mit ${nm} reden oder weiterziehen (unten)`,
+    tasks:[
+      personTask({id:"runde", label:"Runde bestellen", verb:"Bestellen", required:true, pos:[80, 116], stand:[80, 118], anim:"talk", mg:{type:"arcade", kind:"runde", title:"Eine Runde für alle", hint:"Merk dir, wer was trinkt. Danach gibst du jedem das richtige Getränk.", attr:"kopf"},
+        onResult:r => { ordered = true; if(r.ok) apply({mood:9, money:-18}, "Jeder hat sein richtiges Getränk. Kellner des Jahres.", true); else apply({mood:-2, money:-45, kater:1}, "Alles vertauscht. Du trinkst die Reste, und die zweite Runde zahlst du auch.", false); }}),
+      personTask({id:"flirt", always:true, label:`Mit ${nm} reden`, verb:"Ansprechen", pos:[seat[0] + 16, seat[1] + 4], stand:[seat[0] + 20, seat[1] + 5], anim:"talk", mg:{type:"arcade", kind:"flirt", who:nm, title:`${nm} aus ${F0.from}`, hint:"Hör gut zu und antworte auf das, was sie erzählt. Am Ende fragt sie nach!", attr:"charme", tag:"flirt"},
+        onResult:r => { G.flags.flirted = nm; if(r.flirt === "ons"){ G.flags.ons = nm; G.flags.onsFrom = F0.from; gone = true; ordered = true; apply({mood:8}, `${nm} und du verlasst die Bar zusammen. Die Jungs pfeifen. Abblende.`, true); setTimeout(() => leaveScene(), 1300); } else if(r.flirt === "number"){ G.flags.number = nm; apply({mood:6}, `Nummer von ${nm} bekommen. Die Jungs wollen alles wissen.`, true); } else apply({mood:-2}, `${nm} war nett, aber kein Interesse. Passiert.`, false); }}),
+      personTask({id:"pong", label:"Beer Pong", verb:"Spielen", pos:[pg[0] - 20, pg[1] + 8], stand:[pg[0] - 22, pg[1] + 10], anim:"cheer", mg:{type:"arcade", kind:"bpong", title:"Beer Pong", hint:"Zieh den Ball nach hinten und lass los. Die Punkte zeigen die Flugbahn, aber deine Hand schwankt!", attr:"trink", tag:"trinken"},
+        win:{mood:8, money:30}, winText:"Beer Pong gewonnen: 30 € Wetteinsatz.", lose:{mood:-2, kater:1}, loseText:"Beer Pong verloren: Strafbecher. Kater kommt."}),
+    ],
+    props(){ const g = ctx, a = [{y:106, draw:() => { drawCharHD(NPCS.nok, 80, 97, {face:1, frame:1, pose:ordered ? "front" : "wave", look:0}); box(g, 30, 90, 100, 16, 3, "#7a4a34", INK, 1.1); box(g, 27, 87, 106, 5, 2, "#d99a5a", INK, .9); }}]; if(!gone) a.push({y:seat[1], draw:() => { drawCharHD(F0.c, seat[0] - 6, seat[1], {face:1, frame:1, pose:"toast", look:G.flags.flirted ? 0 : .5}); limb(g, seat[0] + 6, seat[1] + 2, seat[0] + 6, seat[1] - 11, "#3a2030", 2); ell(g, seat[0] + 6, seat[1] - 12, 8, 3, "#d99a5a", INK, .8); }}); if(has("pong")) a.push({y:pg[1], draw:() => { box(g, pg[0] - 14, pg[1] - 16, 34, 18, 2, "#2f8a52", INK, 1); [0, 1, 2].forEach(i => [0, 1].forEach(k => ell(g, pg[0] - 4 + i * 6, pg[1] - 11 + k * 6, 2.2, 1.8, "#c8323c", INK, .6))); }}); return a; },
+    fxTop(){ const g = ctx, vg = g.createRadialGradient(80, 130, 70, 80, 130, 180); vg.addColorStop(0, "rgba(24,8,24,0)"); vg.addColorStop(1, "rgba(24,8,24,.55)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
+  }; return s;
+};
+SCENES.botschaft = () => ({id:"botschaft", cardOnly:true, card(){ const p = Math.round(choiceChance({attr:"charme", diff:4}) * 100); return {kicker:"Zwischenstopp · Montag, 10:00 · Deutsche Botschaft", title:"Ohne Pass kein Rückflug", body:"Dein Pass ist mit dem Rucksack verschwunden. Nummer 247. Aktuell dran: Nummer 12. Der Notfallpass kostet 80 €.", choices:[
+  {label:"Brav warten", odds:"Laune −6", act:() => { G.flags.hasTempPass = true; apply({money:-80, mood:-6}, "Drei Stunden Wartezimmer, dann der Notfallpass: 80 €.", false); }},
+  {label:"„Es ist ein Notfall-JGA.“", odds:`Charme · ${p}%`, act:() => { G.flags.hasTempPass = true; if(Math.random() < p / 100) apply({money:-80, mood:4}, "Die Dame am Empfang lacht und zieht euch vor. Notfallpass: 80 €.", true); else apply({money:-80, mood:-10}, "Vordrängeln gescheitert, ganz hinten anstellen. Notfallpass: 80 €.", false); }}]}; }});
+SCENES.morgen = () => { const n = G.flags.ons; return {id:"morgen", cardOnly:true, card:() => ({kicker:"Der Morgen danach · Dienstag, 09:10", title:"Kaffeeduft", body:`Sonne im Gesicht, fremde Decke. ${n} steht in der Küche und hält zwei Tassen hoch. Dein Handy zeigt 23 Nachrichten aus der Gruppe.`, choices:[
+  {label:"Zusammen frühstücken", odds:"Laune +7 · Tuk-Tuk 10 €", act:() => apply({mood:7, money:-10}, `Frühstück mit ${n}. Ihr tauscht Instagram, ohne Drama.`, true)},
+  {label:"„War schön. Ich flieg Mittwoch heim.“", odds:"Laune +4", act:() => apply({mood:4}, `${n} lacht: „Gute Reise!“ Fairer Abschied.`, true)},
+  {label:"Schnell weg, die Jungs warten", odds:"Laune −4", act:() => apply({mood:-4}, `Hastiger Abschied von ${n}. Nicht die feine Art.`, false)}]})}; };
+ARC.runde = (p, e, f) => {
+  const ids = CAST.map(c => c.id), LV = [3, 4, 5], SHOW = 1 + f * .5, MAX = f > .5 ? 3 : 2, TA = 5 + f * 2; let lv = 0, ord = [], ph = 0, i = 0, t0 = 0, err = 0, ask = [], fb = null, start = 0; const FP = k => [30 + k % 3 * 50, 54 + (k / 3 | 0) * 50], DP = k => [30 + k % 3 * 50, 176 + (k / 3 | 0) * 34]; const deal = () => { const who = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5).slice(0, LV[lv]), dr = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5); ord = who.map((w, k) => [w, dr[k]]); ask = ord.slice().sort(() => Math.random() - .5); ph = 1; i = 0; t0 = T + .4; }; const next = () => { fb = null; i++; t0 = T; if(i >= ask.length){ lv++; if(lv >= LV.length) return arcEnd(true, 1 - err / (MAX + 1), "PROST, KELLNER!"); deal(); } };
+  return {
+    hd:true, label:"–", get st(){ return {ph, want:ph === 2 && ask[i] ? ask[i][1] : -1, busy:!!fb}; }, goal:() => ph === 1 ? `Runde ${lv + 1}/3 · Gut merken!` : `Runde ${lv + 1}/3 · Fehler ${err}/${MAX}`, onA(){}, give(k){ if(ph !== 2 || fb || this.over) return; const ok = k === ask[i][1]; fb = {k, ok, t:T}; if(!ok) err++; }, onDown(x, y){ if(y < 160) return; this.give(clamp(Math.floor((x - 5) / 50), 0, 2) + (y > 193 ? 3 : 0)); },
+    update(){ if(this.over) return; if(!start){ start = T; deal(); } if(ph === 1 && T > t0 + SHOW){ i++; t0 = T; if(i >= ord.length){ ph = 2; i = 0; t0 = T; } } else if(ph === 2){ if(!fb && T > t0 + TA){ err++; fb = {k:-1, ok:false, t:T}; } if(fb && T > fb.t + (fb.ok ? .5 : 1.1)){ if(err > MAX) arcEnd(false, lv / 3, "ALLES VERTAUSCHT!"); else next(); } } },
+    render(){
+      const g = ctx, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#4a2a4a"); gr.addColorStop(1, "#2a1838"); g.fillStyle = gr; g.fillRect(0, 0, W, H); const cur = ph === 1 && T > t0 ? ord[i] : ph === 2 ? ask[i] : null; ids.forEach((id, k) => { const [x, y] = FP(k), on = cur && cur[0] === k, inn = ord.some(o => o[0] === k); g.save(); if(!inn) g.globalAlpha = .3; box(g, x - 21, y - 21, 42, 43, 8, on ? "#ffcf4d" : "#6a4668", INK, on ? 1.8 : 1); g.save(); rr(g, x - 20, y - 20, 40, 41, 7); g.clip(); g.translate(x, y + 1); g.scale(1.15, 1.15); hdBust(g, BYID[id], {mood:on ? "open" : "smile", sash:id === G.groom, look:0}); g.restore(); g.restore(); });
+      txt(g, ph === 1 ? (cur ? `${BYID[ids[cur[0]]].name}:` : "Wer trinkt was?") : cur ? `${BYID[ids[cur[0]]].name} will …` : "", 80, 143, 11, "#ffcf4d"); if(ph === 1 && cur){ box(g, 26, 157, 108, 68, 10, "#fffaf0", INK, 1.4); const [fx, fy] = FP(cur[0]); poly(g, [[74, 158], [86, 158], [clamp(fx, 60, 100), 150]], "#fffaf0"); g.save(); g.translate(56, 192); g.scale(2, 2); DRINKS[cur[1]][1](g); g.restore(); txt(g, DRINKS[cur[1]][0], 80, 192, 13, "#2a1838", "left", {out:0}); }
+      if(ph === 2) DRINKS.forEach((d, k) => { const [x, y] = DP(k), ok = fb && ask[i] && k === ask[i][1], bad = fb && !fb.ok && k === fb.k; g.save(); g.globalAlpha = ph === 2 ? 1 : .35; box(g, x - 23, y - 15, 46, 31, 7, ok ? "#4fd18b" : bad ? "#ff7a6e" : "#fff", INK, 1.1); g.save(); g.translate(x - 11, y + 1); g.scale(.95, .95); d[1](g); g.restore(); txt(g, d[0], x + 1, y + 1, 6.6, "#2a1838", "left", {out:0}); g.restore(); }); if(ph === 2 && !fb){ box(g, 20, 152, 120, 3, 1.5, "rgba(255,255,255,.2)"); box(g, 20, 152, 120 * clamp(1 - (T - t0) / TA, 0, 1), 3, 1.5, "#ffcf4d"); } hdHeader("Eine Runde für alle", `${lv + 1 > 3 ? 3 : lv + 1}/3`); arcBanner();
+    },
+  };
+};
+ARC.flirt = (p, e, f) => {
+  const P = FLIRTS[p.who] || FLIRTS.Maja, nm = p.who || "Maja", TA = 14 + f * 6; let i = 0, vibe = f * 1.4, opts = [], fb = null, t0 = 0, end = null, hearts = -9, dim = -1; const deal = () => { opts = P.t[i].slice(1).sort(() => Math.random() - .5); dim = f > .5 ? opts.findIndex(o => o[1] < 0) : -1; t0 = T; fb = null; }, OY = k => 148 + k * 29; const wrap = (g, s, w, size) => { g.font = `500 ${size}px ${BODY_FONT}`; const ls = [""]; s.split(" ").forEach(q => { const l = ls[ls.length - 1]; if(l && g.measureText(l + " " + q).width > w) ls.push(q); else ls[ls.length - 1] = l ? l + " " + q : q; }); return ls; };
+  return {
+    hd:true, label:"–", get st(){ return {opts, end, busy:!!fb}; }, goal:() => end ? "Und jetzt?" : `Gespräch ${Math.min(5, i + 1)}/5`, onA(){}, choose(k){ if(this.over) return; if(end){ if(k < 2) arcEnd(true, 1, k ? "NUMMER!" : "ABBLENDE …", {flirt:k ? "number" : "ons"}); return; } if(fb || !opts[k]) return; fb = {k, v:opts[k][1], t:T}; vibe += opts[k][1]; if(opts[k][1] > 0) hearts = T; }, onDown(x, y){ if(y > 144) this.choose(clamp(Math.floor((y - 146) / 29), 0, 2)); },
+    update(){ if(this.over || end) return; if(!t0) deal(); if(!fb && T > t0 + TA) { fb = {k:-1, v:-1, t:T}; vibe -= 1; } if(fb && T > fb.t + 1.2){ i++; if(i >= 5){ i = 4; if(vibe >= 7){ end = 1; } else if(vibe >= 4) arcEnd(true, .6, "NUMMER!", {flirt:"number"}); else arcEnd(false, .2, "NUR FREUNDLICH", {flirt:"no"}); } else deal(); } },
+    render(){
+      const g = ctx, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#5a2a4a"); gr.addColorStop(1, "#2a1838"); g.fillStyle = gr; g.fillRect(0, 0, W, H); [[24, 40, 16], [138, 52, 20], [118, 24, 11]].forEach(([x, y, r]) => ell(g, x, y, r, r, "rgba(255,170,110,.1)")); const bad = fb && fb.v < 0, good = fb && fb.v > 0; box(g, 53, 108, 54, 40, 4, P.c.top, INK, 1.8); g.save(); g.translate(80 + (bad ? Math.sin(T * 20) * .6 : 0), 58 + Math.sin(T * 1.7)); g.rotate(good ? Math.sin(T * 6) * .03 : 0); g.scale(2, 2); hdBust(g, P.c, {mood:good || end ? "open" : bad ? "sad" : "smile", look:bad ? .9 : Math.sin(T * .6) * .25, blink:Math.sin(T * 1.6) > .98}); if(good) [-5, 5].forEach(x => ell(g, x, 4.4, 2.6, 1.6, "rgba(255,90,90,.4)")); g.restore(); if(T - hearts < 1.2) for(let k = 0; k < 4; k++){ const q = (T - hearts) / 1.2; heartV(g, 46 + k * 23, 60 - q * 34 - k % 2 * 8, 2.6 * (1 - q * .6), "#ff6a8a"); }
+      const say = end ? "Hier ist es mir zu laut. Ich wohne um die Ecke. Kommst du noch auf einen Drink mit?" : bad ? "Hm. Okay." : good ? "Haha! Gute Antwort." : fb ? "Aha." : P.t[i][0], ls = wrap(g, say, 134, 7.4), h = ls.length * 9.4 + 7, y0 = 142 - h; box(g, 8, y0, 144, h, 7, "#fffaf0", INK, 1.2); ls.forEach((l, k) => txt(g, l, 80, y0 + 8 + k * 9.4, 7.4, "#241a26", "center", {out:0, body:1, w:500}));
+      (end ? [["Gern. Ich sag nur kurz den Jungs Bescheid.", 1], ["Heute nicht, aber gib mir deine Nummer!", 1]] : opts).forEach((o, k) => { const s = fb && fb.k === k, c = s ? (fb.v > 0 ? "#4fd18b" : fb.v < 0 ? "#ff7a6e" : "#ffd98a") : "#fff"; g.save(); if(k === dim && !fb && !end) g.globalAlpha = .45; box(g, 8, OY(k), 144, 26, 7, c, INK, 1.1); const l = wrap(g, o[0], 132, 7.2); l.forEach((q, n) => txt(g, q, 80, OY(k) + 13.6 + (n - (l.length - 1) / 2) * 8.8, 7.2, "#2a1838", "center", {out:0, body:1, w:500})); g.restore(); }); if(!end && !fb && t0){ box(g, 20, 235, 120, 2.6, 1.3, "rgba(255,255,255,.2)"); box(g, 20, 235, 120 * clamp(1 - (T - t0) / TA, 0, 1), 2.6, 1.3, "#ffcf4d"); }
+      hdHeader(`${nm} aus ${P.from}`, ""); for(let k = 0; k < 5; k++) heartV(g, 114 + k * 9, 9, 2, vibe >= (k + 1) * 1.75 ? "#ff4d6d" : "rgba(255,255,255,.22)"); arcBanner();
+    },
+  };
+};
+ARC.bpong = (p, e, f) => {
+  const BALLS = f > .5 ? 9 : 8, NEED = 4, cups = [[80, 112], [68, 96], [92, 96], [56, 82], [80, 82], [104, 82]].map(([x, y]) => ({x, y, d:0})), O = [80, 206]; let used = 0, hit = 0, dr = null, ball = null, jt = [0, .6]; const sw = () => [Math.sin(T * 1.9) * (13 - f * 7), Math.sin(T * 1.3 + 1) * (.07 - f * .035)], land = (dx, dy) => { const s = sw(), pw = clamp(dy / 52, .1, 1) + s[1]; return [80 - dx * 1.7 + s[0], 176 - pw * 116]; }, shoot = (dx, dy) => { if(ball || dy < 6) return; const [x, y] = land(dx, dy); used++; ball = {t:T, x, y}; };
+  return {
+    hd:true, label:"Werfen", get st(){ return {cups, ball:!!ball, sw:sw(), land}; }, shoot, goal:() => `Becher ${hit}/${NEED} · Bälle ${BALLS - used}`, onA(){ shoot(jt[0], jt[1] * 52); }, onDown(x, y){ if(!ball) dr = [x, y, 0, 0]; }, onMove(x, y){ if(dr && cvHeld){ dr[2] = clamp(x - dr[0], -34, 34); dr[3] = clamp(y - dr[1], 0, 54); } }, onUp(){ if(dr) shoot(dr[2], dr[3]); dr = null; },
+    update(dt){ if(this.over) return; const [jx, jy] = inputVec(); jt[0] = clamp(jt[0] - jx * 26 * dt, -30, 30); jt[1] = clamp(jt[1] - jy * .5 * dt, .2, 1); if(ball && !ball.r && T > ball.t + .7){ const c = cups.find(c => !c.d && Math.abs(c.x - ball.x) < 8 + f * 2 && Math.abs(c.y - ball.y) < 6.6 + f * 1.6); ball.r = c ? 1 : 2; if(c){ c.d = T; hit++; burst(c.x, c.y - 8, ["#ffcf4d", "#fff"], 14, 40, 60); note({x:80, y:60}, pick(["PLOPP!", "Drin!", "Trinken!"]), .8, {color:"#1f9d55"}); } } if(ball && T > ball.t + 1.25){ ball = null; if(hit >= NEED) arcEnd(true, hit / 6, "SIEG!"); else if(BALLS - used < NEED - hit) arcEnd(false, hit / NEED, "EXEN!"); } },
+    render(){
+      const g = ctx, gr = g.createLinearGradient(0, 0, 0, 80); gr.addColorStop(0, "#2a1838"); gr.addColorStop(1, "#5a3048"); g.fillStyle = gr; g.fillRect(0, 0, W, H); [[58, FLIRTS.Lena.c], [102, REISE[2]]].forEach(([x, c]) => { g.save(); g.translate(x, 40); g.scale(1.15, 1.15); hdBust(g, {style:"short", ...c}, {mood:ball && ball.r === 1 ? "sad" : "smile", look:0}); g.restore(); }); poly(g, [[34, 66], [126, 66], [166, 250], [-6, 250]], "#2f8a52", INK, 1.6); poly(g, [[37, 69], [123, 69], [128, 90], [32, 90]], "rgba(255,255,255,.06)"); seg(g, 14, 160, 146, 160, "rgba(255,255,255,.5)", 1.4);
+      cups.slice().sort((a, b) => a.y - b.y).forEach(c => { const q = c.d ? clamp((T - c.d) / .5, 0, 1) : 0; if(q >= 1) return; const s = lerp(.8, 1.1, (c.y - 82) / 30); g.save(); g.globalAlpha = 1 - q; g.translate(c.x, c.y - q * 14); g.scale(s, s); ell(g, 0, 6, 8, 2.6, "rgba(0,0,0,.25)"); poly(g, [[-8, -8], [8, -8], [5.8, 6], [-5.8, 6]], "#d8323c", INK, 1.1); ell(g, 0, -8, 8, 3, "#fff", INK, 1); ell(g, 0, -7.7, 6.4, 2, "#e8a62a"); g.restore(); });
+      const dx = dr ? dr[2] : jt[0], dy = dr ? dr[3] : jt[1] * 52, show = !ball && !this.over && (dr ? dy > 5 : Math.hypot(...inputVec()) > .2 || jt[2]); if(!dr && Math.hypot(...inputVec()) > .2) jt[2] = 1; if(show){ const [x, y] = land(dx, dy); for(let k = 1; k <= 9; k++){ const q = k / 10; ell(g, lerp(O[0], x, q), lerp(O[1], y - 8, q) - Math.sin(q * Math.PI) * 46, 1.9 - q * .7, 1.9 - q * .7, "#fff"); } ell(g, x, y - 7, 8, 4, "rgba(255,255,255,.12)", "#ffcf4d", 1.4); } const hb = !ball ? [O[0] + (dr ? dr[2] * .5 : 0) + sw()[0] * .4, O[1] + (dr ? dr[3] * .4 : 0)] : null; limb(g, 116, 266, hb ? hb[0] + 8 : 90, hb ? hb[1] + 14 : 224, BYID[G.pid].id === "luca" ? "#eebd98" : BYID[G.pid].top, 16); ell(g, hb ? hb[0] + 4 : 86, hb ? hb[1] + 8 : 216, 9, 8, "#eebd98", INK, 1.3); if(hb) ell(g, hb[0], hb[1], 6, 6, "#fff", INK, 1.2); else { const q = clamp((T - ball.t) / .7, 0, 1), y = ball.r === 2 ? (T - ball.t - .7) * 50 : 0; if(ball.r !== 1) ell(g, lerp(O[0], ball.x, q), lerp(O[1], ball.y - 8, q) - Math.sin(q * Math.PI) * 46 + y, lerp(6, 3.4, q), lerp(6, 3.4, q), "#fff", INK, 1); }
+      hdHeader("Beer Pong", ""); for(let k = 0; k < BALLS; k++) ell(g, 152 - k * 7, 9, 2.6, 2.6, k < BALLS - used ? "#fff" : "rgba(255,255,255,.2)", INK, .6); drawNotes(); arcBanner();
+    },
+  };
+};
+
+/* =====================================================================
+   LEVEL 9 – FINALE (v9): door duty, champagne tower; plan B = beer crates in the street
+   ===================================================================== */
+Object.assign(NPCS, { tuerst:{id:"npc", hair:"#1a1210", style:"bald", beard:"goatee", top:"#1b1b22", pants:"#1b1b22", shoes:"#111", skin:"#a56b45", bulky:true} });
+function skylineHD(g, h, rows){ const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#120f30"); gr.addColorStop(1, "#5a3a72"); g.fillStyle = gr; g.fillRect(0, 0, W, h + 2); ell(g, 30, 22, 8, 8, "#ffeec4"); glow(g, 30, 22, 24, "rgba(255,238,196,.35)"); [[-4, 34], [18, 50], [38, 28], [58, 62], [78, 40], [98, 54], [120, 32], [140, 58]].forEach(([x, b], i) => { box(g, x, h - b, 20, b + 4, 0, i % 2 ? "#2c2452" : "#352a5e", INK, .7); for(let r = 0; r < b / 10 - 1; r++) if((i + r) % 3 === 0) box(g, x + 4 + r % 2 * 7, h - b + 5 + r * 10, 4, 4, .6, "#ffd98a"); }); }
+const doorProblems = () => [G.flags.blueEye && "Veilchen", G.flags.wetGroom && "nasser Bräutigam", G.kater >= 2 && "Kater", G.mood < 25 && "miese Laune"].filter(Boolean);
+const towerTask = (id, pos, crate) => personTask({id, label:"Anstoßen!", verb:"Prost", required:true, pos, stand:[pos[0], pos[1] + 2], mg:{type:"arcade", kind:"turm", crate, title:crate ? "Bierkisten-Turm" : "Champagner-Turm", hint:`Tipp, wenn die Lage genau über der letzten steht. Zwölf Lagen, dann wird angestoßen!${G.flags.speech ? " Deine Rede rettet dir einen Fehler." : ""}`, attr:"chill", tag:"kontrolle"},
+  onResult:r => { if(r.ok) apply({mood:14}, crate ? "Zwölf Bierkisten hoch gestapelt. Die ganze Straße klatscht." : "Der Champagner-Turm steht. Die ganze Bar klatscht.", true); else apply({mood:-4, money:-40}, crate ? "Der Kistenturm kippt: 40 € Pfand." : "Der Champagner-Turm kracht zusammen: 40 €. Scherben bringen Glück!", false); if(G.flags.speech) apply({mood:8}, `Die Rede auf ${groomName()}: Tränen in den Augen.`, true); startFinale(); }});
+SCENES.rooftop = () => {
+  let inside = false; const s = {
+    id:"rooftop", hd:true, place:"LEVEL 9 · SKY BAR 63", spawn:[80, 230, 1, [0, 1]], get bounds(){ return inside ? [12, 118, 148, 234] : [12, 206, 148, 236]; }, exit:null, exitLabel:"", get spots(){ return inside ? [[46, 150, "drink", 1], [118, 152, "talk", -1]] : [[56, 226, "phone", 1], [112, 228, "talk", -1]]; },
+    paintHD(g){ skylineHD(g, 92); const gr = g.createLinearGradient(0, 92, 0, H); gr.addColorStop(0, "#5a4a7a"); gr.addColorStop(1, "#3a2e58"); g.fillStyle = gr; g.fillRect(0, 92, W, H - 92); g.strokeStyle = "rgba(20,10,40,.25)"; g.lineWidth = .7; for(let y = 106; y < H; y += 16){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } box(g, -2, 88, 164, 5, 0, "#c9b8ec", INK, .8); for(let i = 0; i < 9; i++) limb(g, 2 + i * 19.5, 92, 2 + i * 19.5, 80, "#c9b8ec", 1.4); box(g, -2, 78, 164, 3, 1, "#e6dcff", INK, .7); box(g, 66, 184, 28, 56, 0, "#a5283a", INK, .7); neonHD(g, 54, 60, 52, "SKY BAR 63", "#ffcf4d"); },
+    intro:{kicker:"Level 9 · Dienstag, 22:00 · 63. Stock", title:"Das große Finale", body:`Alle sechs sind wieder zusammen. Jetzt nur noch am Türsteher vorbei und auf ${groomName()} anstoßen!`},
+    goalText:() => inside ? "Ziel: Anstoßen!" : "Ziel: Am Türsteher vorbei",
+    tasks:[
+      personTask({id:"tuer", label:"Am Türsteher vorbei", verb:"Reden", required:true, pos:[82, 206], stand:[78, 208], anim:"talk", mg:{type:"arcade", kind:"tuer", title:"Türsteher für zwei Minuten", hint:"", attr:"kopf", tag:"tuer"},
+        onStart(){ const q = doorProblems(); this.mg.hint = `„Hilf mir kurz, dann kommt ihr rein.“ Wisch rechts = rein, links = raus. Die Regeln stehen oben.${q.length ? ` Weniger Fehler erlaubt: ${q.join(", ")}.` : ""}`; },
+        onResult:r => { if(r.ok){ inside = true; apply({mood:8}, "Der Türsteher nickt: „Guter Mann.“ Ihr seid drin.", true); } else { G.flags.street = true; apply({mood:-8}, "Kein Einlass in die Sky Bar. Plan B: Straßenbar gegenüber.", false); setTimeout(() => { if(scene && scene.id === "rooftop"){ scene = null; enterScene("streetbar"); } }, 1000); } }}),
+      Object.assign(towerTask("turm", [80, 128], false), {cond:() => inside}),
+    ],
+    props(){ const g = ctx, a = [{y:112, draw:() => { drawCharHD(NPCS.nok, 80, 108, {face:1, frame:1, pose:inside ? "wave" : "front", look:0}); box(g, 46, 101, 68, 15, 3, "#7a5aa8", INK, 1.1); box(g, 43, 98, 74, 5, 2, "#ffcf4d", INK, .9); }}]; if(!inside) a.push({y:196, draw:() => { [44, 116].forEach(x => { limb(g, x, 198, x, 180, "#e8bd4a", 2.2); ell(g, x, 179, 2.4, 2.4, "#e8bd4a", INK, .6); }); g.strokeStyle = "#c8323c"; g.lineWidth = 3; g.beginPath(); g.moveTo(44, 181); g.quadraticCurveTo(80, 196, 116, 181); g.stroke(); drawCharHD(NPCS.tuerst, 96, 199, {face:-1, frame:1, pose:"front", look:-.4}); }}); return a; },
+    fxTop(){ const g = ctx; lights(g, -4, 104, 164, 104, 9, 8); const vg = g.createRadialGradient(80, 140, 80, 80, 140, 185); vg.addColorStop(0, "rgba(14,8,34,0)"); vg.addColorStop(1, "rgba(14,8,34,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
+  }; return s;
+};
+SCENES.streetbar = () => ({
+  id:"streetbar", hd:true, place:"LEVEL 9 · STRASSENBAR", spawn:[80, 222, 1, [0, 1]], bounds:[12, 126, 148, 234], exit:null, exitLabel:"", spots:[[44, 176, "drink", 1], [118, 184, "talk", -1]],
+  paintHD(g){ skylineHD(g, 88); const gr = g.createLinearGradient(0, 88, 0, H); gr.addColorStop(0, "#5a4a5a"); gr.addColorStop(1, "#3a2e40"); g.fillStyle = gr; g.fillRect(0, 88, W, H - 88); for(let i = 0; i < 20; i++){ g.fillStyle = i % 2 ? "#fff" : "#e0403a"; g.fillRect(i * 8, 88, 8, 3); } glow(g, 80, 130, 70, "rgba(255,180,90,.35)"); [[34, 160], [126, 164]].forEach(([x, y]) => { ell(g, x, y + 2, 9, 3, "rgba(0,0,0,.25)"); box(g, x - 6, y - 8, 12, 10, 2, "#e0403a", INK, .9); ell(g, x, y - 8, 7, 2.6, "#ff6a5a", INK, .9); }); },
+  intro:{kicker:"Level 9 · Dienstag, 22:40 · Gegenüber", title:"Plan B", body:"Kein Rooftop, dafür Plastikhocker, Chang-Bier und Straßenmusik. Ehrlich gesagt: auch nicht schlecht."}, goalText:() => "Ziel: Anstoßen!", tasks:[towerTask("turm", [80, 138], true)],
+  props(){ const g = ctx; return [{y:118, draw:() => { drawCharHD(NPCS.somchai, 80, 114, {face:1, frame:1, pose:"wave", look:0, mood:"open"}); box(g, 48, 106, 64, 16, 2, "#2a9d8f", INK, 1.1); poly(g, [[42, 74], [118, 74], [110, 62], [50, 62]], "#ffcf4d", INK, 1.1); [48, 112].forEach(x => seg(g, x, 74, x, 108, INK, 1.8)); txt(g, "CHANG-BAR", 80, 68.6, 7, "#8a3a10", "center", {out:0}); }}]; },
+  fxTop(){ const g = ctx, vg = g.createRadialGradient(80, 140, 80, 80, 140, 185); vg.addColorStop(0, "rgba(14,8,34,0)"); vg.addColorStop(1, "rgba(14,8,34,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); },
+});
+ARC.tuer = (p, e, f) => {
+  const N = 18, RULES = [["Keine Hüte", q => q.hat], ["Keine Drinks", q => q.drink], ["Nur dunkle Kleidung", q => q.hell]].sort(() => Math.random() - .5), LIFE = clamp(4 - Math.min(2, doorProblems().length) + (f > .7 ? 1 : 0), 2, 5); let n = 0, err = 0, cur = null, t0 = 0, out = null, drag = null, dx = 0, banner = 0; const lv = () => Math.min(2, n / 6 | 0), bad = q => RULES.slice(0, lv() + 1).some(r => r[1](q)), TG = () => lerp(4.4, 2.7, n / N) * lerp(.9, 1.25, f); const mk = () => { let q, want = Math.random() < .5, k = 0; do { q = {hat:Math.random() < .3, drink:Math.random() < .3, hell:Math.random() < .35, h:Math.random() * 5 | 0, l:Math.random() < .45, b:Math.random() < .3}; } while(bad(q) !== want && k++ < 60); const c = {hair:["#2a1d18", "#7a5a3a", "#d8c060", "#1a1210", "#a5532a"][q.h], style:["short", "neat", "messy", "short", "neat"][q.h], long:q.l, beard:!q.l && q.b ? "full" : "none", top:q.hell ? pick(["#ffd23a", "#ff7ac0", "#7ce0ff"]) : pick(["#2a2a3a", "#3a2a3a", "#22303a"]), pants:"#2a2a34", shoes:"#111", skin:["#f1c6a5", "#d9a17a", "#a56b45"][q.h % 3]}; if(q.hat) c.hat = "#c98a3a"; cur = {q, c}; t0 = T; dx = 0; };
+  return {
+    hd:true, label:"Rein", get st(){ return {bad:cur && bad(cur.q), busy:!!out || !cur || T < banner}; }, goal:() => `Gast ${Math.min(N, n + 1)}/${N} · Fehler ${err}/${LIFE}`, onA(){ this.dec(1); }, dec(d){ if(out || !cur || this.over || T < banner) return; const ok = d ? (d > 0) !== bad(cur.q) : false; out = {d, ok, t:T, x:dx}; if(!ok){ err++; const r = RULES.slice(0, lv() + 1).find(r => r[1](cur.q)); note({x:80, y:92}, !d ? "Zu langsam!" : r ? r[0] + "!" : "Der war okay!", .8, {color:"#d64545"}); } }, onDown(x, y){ if(y > 208){ this.dec(x < 80 ? -1 : 1); return; } drag = x; }, onMove(x){ if(drag !== null && cvHeld && !out) dx = x - drag; }, onUp(){ if(drag !== null && Math.abs(dx) > 20) this.dec(Math.sign(dx)); else dx = 0; drag = null; },
+    update(){ if(this.over) return; if(!cur){ banner = T + 1.3; mk(); t0 = banner; } const [jx] = inputVec(); if(Math.abs(jx) > .6 && !out && T > t0 + .25) this.dec(Math.sign(jx)); if(!out && T > Math.max(t0, banner) + TG()) this.dec(0); if(out && T > out.t + (out.ok ? .32 : .75)){ out = null; n++; if(err > LIFE - 1) return arcEnd(false, n / N, "KEIN EINLASS!"); if(n >= N) return arcEnd(true, 1 - err / LIFE, "REINSPAZIERT!"); if(n % 6 === 0) banner = T + 1.5; mk(); if(T < banner) t0 = banner; } },
+    render(){
+      const g = ctx; skylineHD(g, 120); g.fillStyle = "#3a2e58"; g.fillRect(0, 118, W, 130); box(g, 62, 118, 36, 130, 0, "#a5283a", INK, 1); if(cur){ const o = out ? clamp((T - out.t) / .3, 0, 1) : 0, inn = clamp((T - t0) / .2, 0, 1), x = 80 + (out ? lerp(out.x, out.d * 120, o) : dx), nb = T < banner; if(!nb){ g.save(); g.translate(x, 200 + (1 - inn) * 14); g.rotate((x - 80) * .003); g.scale(3.5, 3.5); const r = drawCharHD(cur.c, 0, 0, {face:1, frame:1, pose:cur.q.drink ? "front" : "down", look:0}); if(cur.q.drink) mugHD(g, r.hand[0], r.hand[1] + 1, .9, false, 0, .85); g.restore(); if(Math.abs(dx) > 12 && !out) txt(g, dx > 0 ? "REIN" : "RAUS", 80 + Math.sign(dx) * 48, 110, 13, dx > 0 ? "#5fe39b" : "#ff7a6e"); if(out && out.d) txt(g, out.ok ? "✓" : "✗", 80, 104, 26, out.ok ? "#5fe39b" : "#ff7a6e"); if(!out){ box(g, 20, 203, 120, 3, 1.5, "rgba(255,255,255,.2)"); box(g, 20, 203, 120 * clamp(1 - (T - t0) / TG(), 0, 1), 3, 1.5, "#ffcf4d"); } } else txt(g, n ? "Neue Regel!" : "Hausregel:", 80, 132, 15, "#ffcf4d"); }
+      box(g, 18, 20, 124, 13 + lv() * 11, 6, "#fffaf0", INK, 1.2); for(let k = 0; k <= lv(); k++){ const nw = T < banner && k === lv(); txt(g, RULES[k][0], 80, 27 + k * 11, nw ? 9.4 : 8.4, nw ? "#c8323c" : "#2a1838", "center", {out:0}); } box(g, 8, 210, 70, 24, 8, "#ff7a6e", INK, 1.3); txt(g, "← RAUS", 43, 222.6, 11, "#4a1014", "center", {out:0}); box(g, 82, 210, 70, 24, 8, "#4fd18b", INK, 1.3); txt(g, "REIN →", 117, 222.6, 11, "#0e3a22", "center", {out:0}); hdHeader("An der Tür", ""); for(let k = 0; k < LIFE; k++) heartV(g, 150 - k * 9, 9, 2, k < LIFE - err ? "#ff4d6d" : "rgba(255,255,255,.22)"); drawNotes(); arcBanner();
+    },
+  };
+};
+ARC.turm = (p, e, f) => {
+  const N = 12, LH = 15, st = [{x:80, w:72}]; let save = G.flags.speech ? 1 : 0, x = 80, dir = 1, camY = 0, start = 0, drops = [], perf = 0, shake = 0, last = -9; const spd = () => lerp(58, 122, (st.length - 1) / N) * lerp(1.12, .82, f), top = () => st[st.length - 1], span = () => top().w / 2 + 34;
+  const drop = () => { if(T < last + .25) return; last = T; const t = top(), d = x - t.x, w = t.w - Math.abs(d); if(w < 9){ if(save){ save = 0; note({x:80, y:70}, "Die Rede lenkt alle ab. Weiter!", 1.5, {color:"#1f9d55"}); return; } drops.push({x, w:t.w, y:0, v:0, r:0}); shake = 1; arcEnd(false, (st.length - 1) / N, p.crate ? "KISTENSALAT!" : "SCHERBEN!"); return; } if(Math.abs(d) < 2.6 + f * 1.6){ perf++; st.push({x:t.x, w:Math.min(72, t.w + (perf > 1 ? 4 : 0))}); note({x:80, y:80}, perf > 1 ? `PERFEKT ×${perf}` : "PERFEKT!", .6, {color:"#1f9d55"}); burst(t.x, 150, ["#ffcf4d", "#fff"], 14, 50, 40); } else { perf = 0; st.push({x:t.x + d / 2, w}); drops.push({x:x + Math.sign(d) * w / 2, w:Math.abs(d), y:0, v:0, r:0}); } dir = Math.random() < .5 ? -1 : 1; x = top().x - dir * span(); if(st.length > N){ burst(80, 110, ["#ffcf4d", "#fff", "#ff7ac0"], 50, 80, 50); arcEnd(true, top().w / 72, "PROST!"); } };
+  const layer = (g, x0, w, y, i) => { if(p.crate){ box(g, x0 - w / 2, y - LH + 1, w, LH - 1, 1.6, i % 2 ? "#3f8a4c" : "#c8323c", INK, 1); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x0 - w / 2 + 2, y - LH + 4, w - 4, 2); if(w > 30) txt(g, "CHANG", x0, y - 5, 6, "#fff", "center", {out:0}); return; } const n = Math.max(1, Math.round(w / 9)); for(let k = 0; k < n; k++){ const a = x0 - w / 2 + (k + .5) * w / n; seg(g, a, y - 1.6, a, y - 5, "#e6f4ff", 1); poly(g, [[a - 3.6, y - 12.6], [a + 3.6, y - 12.6], [a, y - 4.6]], "#ffe08a", "#fff", .8); } box(g, x0 - w / 2 - 1, y - 2, w + 2, 2.4, 1, "#e8bd4a", INK, .6); };
+  return {
+    hd:true, label:"Absetzen", get st(){ return {x, tx:top().x, dir, v:spd(), n:st.length - 1}; }, drop, goal:() => `Lage ${Math.min(N, st.length)}/${N}`, onA(){ drop(); }, onDown(){ drop(); },
+    update(dt){ drops.forEach(d => { d.v += 300 * dt; d.y += d.v * dt; d.r += dt * 2; }); drops = drops.filter(d => d.y < 260); shake = Math.max(0, shake - dt * 2); if(this.over) return; if(!start){ start = T; x = 80 - span(); } x += dir * spd() * dt; const s = span(); if(x > top().x + s) dir = -1; if(x < top().x - s) dir = 1; camY += (Math.max(0, st.length - 4) * LH - camY) * Math.min(1, dt * 5); },
+    render(){
+      const g = ctx, B = 206; g.fillStyle = p.crate ? "#3a2e40" : "#3a2e58"; g.fillRect(0, 140, W, H); skylineHD(g, 150); g.save(); g.translate(Math.sin(T * 60) * shake * 3, camY); box(g, -10, B, 180, 80, 0, p.crate ? "#4a3a48" : "#5a3a7a", INK, 1.2); box(g, 26, B - 1, 108, 8, 3, "#ffcf4d", INK, 1.2); st.forEach((l, i) => layer(g, l.x, l.w, B - i * LH, i)); const y = B - st.length * LH; if(!this.over){ g.save(); g.globalAlpha = .18; g.fillStyle = "#fff"; g.fillRect(top().x - top().w / 2, y - 26, top().w, 26 + 12); g.restore(); layer(g, x, top().w, y - 5, st.length); } drops.forEach(d => { g.save(); g.translate(d.x, y + d.y); g.rotate(d.r); layer(g, 0, d.w, 7, 0); g.restore(); }); g.restore();
+      hdHeader(p.crate ? "Bierkisten-Turm" : "Champagner-Turm", `${Math.min(N, st.length)}/${N}`); if(save) txt(g, "♥ Rede in der Hinterhand", 80, 24, 7, "#ffb0c0"); drawNotes(); arcBanner();
+    },
+  };
+};
+
+/* =====================================================================
    SCENE FLOW
    ===================================================================== */
 let finale = null;
@@ -4353,6 +4577,7 @@ let fade = null;
    ===================================================================== */
 function startFinale(){
   if(finale) return;
+  CAST.forEach(c => { if(c.id !== G.pid && !party.some(a => a.id === c.id)) party.push(makeActor(c.id, 80, 150)); });
   const c = [80, 150];
   const ids = [G.pid, ...party.map(a => a.id)];
   const ringPos = [[-30, 0], [-15, -11], [15, -11], [30, 0], [15, 11], [-15, 11]];
