@@ -296,7 +296,7 @@ const CAST = [
    top:"#7a655c", topSh:"#5f4e47", pants:"#a9c2cf", shoes:"#f1efe8", belt:"#141414", bare:true, speed:32},
   {id:"michi", name:"Michi",  tag:"Dr. med.\n& Charmeur", card:"#1d3d37", hair:"#4f3524", hairHi:"#7a5638", style:"swept", beard:"stubble", beardC:"#4a3222",
    top:"#c6b88f", topSh:"#a5976f", pants:"#33343e", shoes:"#ececec", speed:32},
-  {id:"fabi",  name:"Fabi",   tag:"Der Gentleman", card:"#3d3520", hair:"#b87a42", hairHi:"#dba268", style:"curly", beard:"short", beardC:"#a5683a",
+  {id:"fabi",  name:"Fabi",   tag:"Der Gentleman", card:"#3d3520", hair:"#b87a42", hairHi:"#e6b27a", style:"ringlets", beard:"short", beardC:"#a5683a",
    top:"#25252e", topSh:"#15151b", pants:"#3a3a46", shoes:"#5a3a22", cane:true, speed:22},
 ];
 const BYID = Object.fromEntries(CAST.map(c => [c.id, c]));
@@ -2733,7 +2733,7 @@ function hdHead(g, c, o = {}){
   g.save(); g.lineJoin = "round"; g.lineCap = "round";
   const curls = (list, r) => { list.forEach(([x, y, k]) => ell(g, x, y, r * (k || 1), r * (k || 1), INK)); list.forEach(([x, y, k]) => ell(g, x, y, r * (k || 1) - .7, r * (k || 1) - .7, h)); };
   if(c.long){ g.fillStyle = h; g.strokeStyle = INK; g.lineWidth = lw; [-1, 1].forEach(d => { g.beginPath(); g.moveTo(d * 9.4, -5); g.bezierCurveTo(d * 13, 5, d * 11.6, 11, d * 12, 15); g.quadraticCurveTo(d * 8, 17.4, d * 6, 14); g.quadraticCurveTo(d * 7.6, 9, d * 6.6, 4); g.closePath(); g.fill(); g.stroke(); }); }
-  if(c.style === "curly") curls(c.id === "fabi" ? [[-8.4, -4, .8], [-8.5, -.8, .58], [8.4, -4, .8], [8.5, -.8, .58], [-7.4, -7.8], [7.4, -7.8]] : [[-9, -3], [-9.5, 1.5], [9, -3], [9.5, 1.5], [-7.5, -7.5], [7.5, -7.5]], 3.4);
+  if(c.style === "curly") curls([[-9, -3], [-9.5, 1.5], [9, -3], [9.5, 1.5], [-7.5, -7.5], [7.5, -7.5]], 3.4);
   // ears
   [-8.7, 8.7].forEach(x => { ell(g, x + look * .3, 1.3, 2, 2.7, skin, INK, lw); ell(g, x + look * .3, 1.5, .8, 1.4, sk2); });
   // face
@@ -2785,9 +2785,13 @@ function hdHead(g, c, o = {}){
   else if(c.style === "swept"){ // Michi: short sides, front brushed up and back
     cap(() => { g.moveTo(-8.8, -1.4); g.bezierCurveTo(-10, -5, -9.8, -9, -8, -11); g.bezierCurveTo(-6, -14.6, -2, -15.4, 1, -15); g.bezierCurveTo(5, -16, 9, -13.4, 9.4, -9.4); g.bezierCurveTo(9.8, -6, 9.2, -3.6, 8.7, -1.4); g.lineTo(7.6, -5); g.bezierCurveTo(5.6, -8.4, 2, -8.2, -1.4, -7.8); g.bezierCurveTo(-4.6, -7.6, -6.4, -6.8, -7.4, -4.8); });
     g.strokeStyle = hh; g.lineWidth = .9; g.beginPath(); g.moveTo(-5, -8.4); g.quadraticCurveTo(-3.6, -12, 0, -13); g.moveTo(-1, -8.4); g.quadraticCurveTo(1, -12, 4.4, -13); g.moveTo(3, -8.6); g.quadraticCurveTo(5, -11, 7.4, -11.4); g.stroke(); }
+  else if(c.style === "ringlets"){ // Fabi: single, clearly visible curls
+    const L = [[-8.6, -3.2, 2.1], [8.6, -3.2, 2.1], [-9, -6.4, 2.6], [9, -6.4, 2.6], [-7.2, -10, 2.9], [7.2, -10, 2.9], [-3.8, -12.6, 3], [3.8, -12.6, 3], [0, -13.4, 3], [-5.6, -6.8, 2.5], [5.6, -6.8, 2.5], [-1.9, -7.6, 2.7], [2.2, -7.4, 2.6], [0, -10.2, 2.7], [-4, -9.6, 2.5], [4.2, -9.8, 2.5]];
+    L.forEach(([x, y, q]) => ell(g, x, y, q + .55, q + .55, INK)); L.forEach(([x, y, q], i) => { ell(g, x, y, q, q, i % 3 === 1 ? tint(h, 1.08) : h, "rgba(70,35,15,.75)", .5); g.strokeStyle = i % 2 ? hh : tint(h, .68); g.lineWidth = .65; g.beginPath(); const a0 = i * 1.7; for(let k = 0; k <= 12; k++){ const t = k / 12, a = a0 + t * 5.4, rr2 = q * (.78 - t * .6); g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.stroke(); }); }
   else if(c.style === "crop"){ // Vali: short, tidy, high forehead
-    cap(() => { g.moveTo(-8.8, -2); g.bezierCurveTo(-9.8, -8, -7.4, -12.6, 0, -12.8); g.bezierCurveTo(7.6, -12.6, 9.8, -8, 8.7, -2); g.lineTo(7.8, -5.6); g.bezierCurveTo(6.4, -8.4, 4, -8.6, 1.4, -8); g.bezierCurveTo(-1.6, -8.8, -5.4, -8.8, -7.6, -5.4); });
-    g.strokeStyle = hh; g.lineWidth = .9; g.beginPath(); g.moveTo(-5, -10); g.quadraticCurveTo(0, -12, 5, -10.2); g.stroke(); }
+    [-1, 1].forEach(d => { g.save(); g.globalAlpha = .55; poly(g, [[d * 8.8, -1.6], [d * 9, -6.4], [d * 7.2, -7.6], [d * 7.9, -3.4]], h); g.restore(); });
+    cap(() => { g.moveTo(-8.7, -5); g.bezierCurveTo(-8.8, -8.8, -6, -11.6, 0, -11.8); g.bezierCurveTo(6, -11.6, 8.8, -8.8, 8.6, -5); g.bezierCurveTo(7.4, -7.6, 5, -9, 1.6, -8.7); g.bezierCurveTo(-1.8, -9.2, -6.4, -8.4, -8.7, -5); });
+    g.strokeStyle = hh; g.lineWidth = .7; [-4.6, -1.6, 1.6, 4.6].forEach(x => { g.beginPath(); g.moveTo(x, -9.4); g.lineTo(x + .7, -10.7); g.stroke(); }); }
   else if(c.style === "fringe"){ // Leon: straight and longer, swept across the forehead
     cap(() => { g.moveTo(-9, 1.6); g.bezierCurveTo(-11.4, -2, -11, -9.4, -7.4, -12.2); g.bezierCurveTo(-3, -15.4, 5, -15.2, 8.2, -11.6); g.bezierCurveTo(11.2, -8.4, 10.8, -2.6, 8.9, 1); g.lineTo(8, -3.2); g.lineTo(6.6, -4.4); g.bezierCurveTo(5, -6.6, 3.4, -8, 2.4, -9); g.bezierCurveTo(1.6, -6.4, -1.4, -4, -4.4, -3.4); g.lineTo(-3.4, -5); g.bezierCurveTo(-5.6, -3.6, -7, -2.8, -7.8, -2); });
     g.strokeStyle = hh; g.lineWidth = .9; g.beginPath(); g.moveTo(2.6, -10); g.quadraticCurveTo(-1, -6.6, -6, -4.6); g.moveTo(1, -12); g.quadraticCurveTo(-4.6, -10.4, -8.6, -5); g.moveTo(3.4, -10.8); g.quadraticCurveTo(7, -9, 8.4, -4.4); g.stroke(); }
@@ -2795,7 +2799,7 @@ function hdHead(g, c, o = {}){
   else if(c.style === "messy") cap(() => { g.moveTo(-8.8, -1.4); g.lineTo(-10.4, -6); g.lineTo(-8.6, -7); g.lineTo(-9, -11); g.lineTo(-5.8, -10.6); g.lineTo(-4, -14); g.lineTo(-1, -11.6); g.lineTo(2, -14.4); g.lineTo(4, -11.4); g.lineTo(8, -12.4); g.lineTo(8, -8.6); g.lineTo(10.4, -6.4); g.lineTo(8.7, -1.4); g.lineTo(7, -5.6); g.lineTo(3, -6.6); g.lineTo(1, -5); g.lineTo(-2, -7); g.lineTo(-4, -5); g.lineTo(-7.2, -5.8); });
   else if(c.style === "neat") cap(() => { g.moveTo(-8.8, -1.8); g.bezierCurveTo(-10, -8, -8, -13, 0, -13); g.bezierCurveTo(8, -13, 10, -8, 8.7, -1.8); g.lineTo(7.4, -5); g.bezierCurveTo(4, -5.6, -2, -7, -5, -9); g.bezierCurveTo(-5.6, -7, -6.6, -5.8, -7.4, -5); });
   else cap(() => { g.moveTo(-8.8, -1.6); g.bezierCurveTo(-10, -8, -8, -13.2, 0, -13.2); g.bezierCurveTo(8, -13.2, 10, -8, 8.7, -1.6); g.lineTo(7.4, -5.2); g.bezierCurveTo(4, -7.4, -4, -7.4, -7.4, -5.2); });
-  if(!["curly", "bald", "tousle", "curtain", "swept", "crop", "fringe"].includes(c.style)){ g.strokeStyle = hh; g.lineWidth = 1; g.beginPath(); g.moveTo(-5, -9.6); g.quadraticCurveTo(-1, -12, 4, -10.8); g.stroke(); }
+  if(!["curly", "bald", "ringlets", "tousle", "curtain", "swept", "crop", "fringe"].includes(c.style)){ g.strokeStyle = hh; g.lineWidth = 1; g.beginPath(); g.moveTo(-5, -9.6); g.quadraticCurveTo(-1, -12, 4, -10.8); g.stroke(); }
   if(c.band){ g.save(); g.beginPath(); g.rect(-9.6, -7.6, 19.2, 3.4); g.fillStyle = c.band; g.fill(); g.strokeStyle = INK; g.lineWidth = .7; g.stroke(); g.restore(); poly(g, [[9.2, -6.4], [14, -3.6], [13, -1.6], [9.2, -4.6]], c.band, INK, .6); ell(g, 0, -5.9, 1.3, 1.1, "#fff"); }
   if(c.hat){ poly(g, [[-13, -7.4], [13, -7.4], [10.6, -9.6], [-10.6, -9.6]], c.hat, INK, .8); g.beginPath(); g.moveTo(-8.6, -9.4); g.bezierCurveTo(-8, -18, -3, -17, 0, -15.6); g.bezierCurveTo(3, -17, 8, -18, 8.6, -9.4); g.closePath(); g.fillStyle = c.hat; g.fill(); g.strokeStyle = INK; g.lineWidth = .8; g.stroke(); box(g, -8.4, -11.4, 16.8, 2, .4, "#c9a23a"); poly(g, [[6, -11], [12, -20], [13.4, -19], [8.4, -10]], "#f4f1e6", INK, .5); }
   if(c.cap){ g.beginPath(); g.moveTo(-9.6, -6.6); g.bezierCurveTo(-13, -13, -8, -16, 0, -16); g.bezierCurveTo(8, -16, 13, -13, 9.6, -6.6); g.closePath(); g.fillStyle = c.cap; g.fill(); g.strokeStyle = INK; g.lineWidth = .8; g.stroke(); box(g, -9.6, -9.2, 19.2, 2.8, .6, "#e8b93a", INK, .5); g.beginPath(); g.moveTo(-8, -6.4); g.quadraticCurveTo(0, -2.6, 8, -6.4); g.closePath(); g.fillStyle = "#16161e"; g.fill(); g.stroke(); ell(g, 0, -11.8, 1.8, 1.8, "#fff", INK, .4); }
@@ -2878,7 +2882,7 @@ function hdScooterBack(g, c, lean = 0, groom = false){
   const bulk = c.bulky ? 1.6 : 0; limb(g, -4.4 - bulk, -21, -8, -15, c.bare ? "#eebd98" : c.top, 2.6, -1.4); limb(g, 4.4 + bulk, -21, 8, -15, c.bare ? "#eebd98" : c.top, 2.6, 1.4);
   box(g, -5.4 - bulk, -23.6, 10.8 + bulk * 2, 12, 3, c.top, INK, .7); if(c.belt) box(g, -5, -14, 10, 1.6, .4, c.belt); if(c.scarf) box(g, -4, -24.4, 8, 2.4, 1, "#7cc0ec", INK, .4);
   ell(g, 0, -30, 6.4, 7.4, "#eebd98", INK, .7);
-  if(c.style === "curly") [[-4, -34], [0, -36], [4, -34], [-5.6, -30], [5.6, -30], [-3, -30], [3, -30], [0, -32], [-3, -26.6], [3, -26.6], [0, -27.4]].forEach(([x, y]) => ell(g, x, y, 3, 3, c.hair, INK, .4)); else { ell(g, 0, -31.6, 6.8, 6.8, c.hair, INK, .7); }
+  if(c.style === "curly" || c.style === "ringlets") [[-4, -34], [0, -36], [4, -34], [-5.6, -30], [5.6, -30], [-3, -30], [3, -30], [0, -32], [-3, -26.6], [3, -26.6], [0, -27.4]].forEach(([x, y]) => ell(g, x, y, 3, 3, c.hair, INK, .4)); else { ell(g, 0, -31.6, 6.8, 6.8, c.hair, INK, .7); }
   if(c.band) box(g, -6.9, -33.4, 13.8, 2.2, .5, c.band, INK, .4);
   if(groom){ g.fillStyle = "rgba(255,255,255,.72)"; g.beginPath(); g.moveTo(-6, -35); g.bezierCurveTo(-9, -24, -8, -18, -6 + Math.sin(T * 9), -15); g.lineTo(6 + Math.sin(T * 9 + 1), -15); g.bezierCurveTo(8, -18, 9, -24, 6, -35); g.closePath(); g.fill(); }
   g.restore();
@@ -2888,7 +2892,7 @@ function drawFace(cnv, c){
   cnv.width = 192; cnv.height = 192; const g = cnv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 192);
   gr.addColorStop(0, tint(c.card, 1.35)); gr.addColorStop(1, c.card); g.fillStyle = gr; g.fillRect(0, 0, 192, 192);
   g.fillStyle = "rgba(255,255,255,.06)"; for(let i = 0; i < 8; i++){ g.save(); g.translate(96, 100); g.rotate(i * TAU / 8 + .2); g.beginPath(); g.moveTo(0, 0); g.lineTo(200, -34); g.lineTo(200, 34); g.fill(); g.restore(); }
-  g.translate(96, 88); g.scale(5.5, 5.5); hdBust(g, c, {look:.35, sash:!!(G && G.groom === c.id && mode !== "select")});
+  g.translate(96, 95); g.scale(5.3, 5.3); hdBust(g, c, {look:.35, sash:!!(G && G.groom === c.id && mode !== "select")});
 }
 
 /* ---- dispatchers: pixel sprites in old levels, vector in HD levels ---- */
